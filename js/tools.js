@@ -147,7 +147,7 @@ window.SRK_TOOLS = (() => {
       row.innerHTML = `
         <input type="checkbox" id="chk-${esc(item.id)}" ${item.done ? 'checked' : ''} />
         <label class="syllabus-label" for="chk-${esc(item.id)}">
-          <div>${esc(item.title)}</div>
+          <div>${esc(window.SRK_I18N.resolveField(item.title, lang))}</div>
           <div class="row" style="margin-top:0.2rem;">
             <span class="badge badge-info">${esc(window.SRK_I18N.examLabel(lang, item.exam))}</span>
             <span class="badge">${esc(window.SRK_I18N.subjectLabel(lang, item.subject))}</span>
@@ -269,8 +269,8 @@ window.SRK_TOOLS = (() => {
     tbody.innerHTML = '';
     packs.forEach((pack) => {
       const qs = byPack.get(pack.id) || [];
-      const exams = Array.from(new Set(qs.map((q) => window.SRK_I18N.examLabel(lang, q.exam)))).join(', ') || '—';
-      const subjects = Array.from(new Set(qs.map((q) => window.SRK_I18N.subjectLabel(lang, q.subject)))).join(', ') || '—';
+      const exams = Array.from(new Set(qs.map((q) => window.SRK_I18N.examLabel(lang, q.exam || q.examKey)))).join(', ') || '—';
+      const subjects = Array.from(new Set(qs.map((q) => window.SRK_I18N.subjectLabel(lang, q.subject || q.subjectKey)))).join(', ') || '—';
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td><strong>${esc(pack.builtIn ? t('starterPackLabel') : pack.name)}</strong></td>

@@ -7,7 +7,12 @@
  */
 
 window.SRK_QUIZ = (() => {
+  const BILINGUAL_KEY = 'srk_pratispardha_bilingual';
+  const BILINGUAL_PAIR_KEY = 'srk_pratispardha_bilingual_pair';
+
   let lang = 'hi';
+  let bilingualEnabled = false;
+  let secondaryLang = 'en';
   let allQuestions = [];
   let bookmarkSet = new Set();
   let mistakeMap = new Map();
@@ -28,6 +33,94 @@ window.SRK_QUIZ = (() => {
     }[c]));
   }
 
+  function getExamKey(q) {
+    return q.examKey || window.SRK_DB.canonicalKey(q.exam, 'General');
+  }
+
+  function getSubjectKey(q) {
+    return q.subjectKey || window.SRK_DB.canonicalKey(q.subject, 'General Studies');
+  }
+
+  function getCorrectIdx(q) {
+    return q.correctIndex !== undefined ? q.correctIndex : q.answerIndex;
+  }
+
+  function resolveExamLabel(qOrKey) {
+    if (qOrKey && typeof qOrKey === 'object') {
+      if (qOrKey.exam && typeof qOrKey.exam === 'object') {
+        return window.SRK_I18N.examLabel(lang, qOrKey.exam);
+      }
+      return window.SRK_I18N.examLabel(lang, getExamKey(qOrKey));
+    }
+    return window.SRK_I18N.examLabel(lang, qOrKey);
+  }
+
+  function resolveSubjectLabel(qOrKey) {
+    if (qOrKey && typeof qOrKey === 'object') {
+      if (qOrKey.subject && typeof qOrKey.subject === 'object') {
+        return window.SRK_I18N.subjectLabel(lang, qOrKey.subject);
+      }
+      return window.SRK_I18N.subjectLabel(lang, getSubjectKey(qOrKey));
+    }
+    return window.SRK_I18N.subjectLabel(lang, qOrKey);
+  }
+
+  function getEffectiveSecondaryLang() {
+    if (secondaryLang && secondaryLang !== lang && ['en', 'hi', 'sa'].includes(secondaryLang)) {
+      return secondaryLang;
+    }
+    return lang === 'en' ? 'hi' : 'en';
+  }
+
+  function hasDifferentSecondary(primaryVal, secondaryVal) {
+    const p = String(primaryVal == null ? '' : primaryVal).trim();
+    const s = String(secondaryVal == null ? '' : secondaryVal).trim();
+    return Boolean(s) && p !== s;
+  }
+
+  function renderBilingualTextBlock(field, primaryLang, secLang, extraCls) {
+    const pText = window.SRK_I18N.resolveField(field, primaryLang);
+    if (!bilingualEnabled) {
+      return `<div class="${extraCls || ''}">${esc(pText)}</div>`;
+    }
+    const sText = window.SRK_I18N.resolveField(field, secLang);
+    if (!hasDifferentSecondary(pText, sText)) {
+      return `<div class="${extraCls || ''}">${esc(pText)}</div>`;
+    }
+    const pBadge = window.SRK_I18N.langNames[primaryLang] || primaryLang;
+    const sBadge = window.SRK_I18N.langNames[secLang] || secLang;
+    return `
+      <div class="bilingual-split ${extraCls || ''}">
+        <div class="bi-col">
+          <span class="bi-lang-tag">${esc(pBadge)}</span>
+          <div>${esc(pText)}</div>
+        </div>
+        <div class="bi-col bi-col-secondary">
+          <span class="bi-lang-tag">${esc(sBadge)}</span>
+          <div>${esc(sText)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function syncBilingualControlsUI() {
+    const btn = document.getElementById('quizBilingualBtn');
+    const sel = document.getElementById('quizSecondaryLang');
+    const effSec = getEffectiveSecondaryLang();
+    if (btn) {
+      btn.classList.toggle('active', bilingualEnabled);
+      btn.setAttribute('aria-pressed', String(bilingualEnabled));
+      btn.textContent = bilingualEnabled ? `⇄ ${t('bilingualOn')}` : `⇄ ${t('bilingualLabel')}`;
+    }
+    if (sel) {
+      sel.value = effSec;
+      sel.style.display = bilingualEnabled ? 'inline-block' : 'none';
+      Array.from(sel.options).forEach((opt) => {
+        opt.disabled = opt.value === lang;
+      });
+    }
+  }
+
   function formatTime(sec) {
     const s = Math.max(0, Math.floor(sec));
     const hrs = Math.floor(s / 3600);
@@ -42,7 +135,8 @@ window.SRK_QUIZ = (() => {
   function getExamList() {
     const set = new Set(window.SRK_EXAM_CATEGORIES);
     allQuestions.forEach((q) => {
-      if (q.exam) set.add(q.exam);
+      const k = getExamKey(q);
+      if (k) set.add(k);
     });
     return Array.from(set);
   }
@@ -51,11 +145,17 @@ window.SRK_QUIZ = (() => {
     const set = new Set();
     if (!examFilter || examFilter === 'ALL') {
       Object.values(window.SRK_EXAM_SUBJECTS).forEach((arr) => arr.forEach((s) => set.add(s)));
-      allQuestions.forEach((q) => { if (q.subject) set.add(q.subject); });
+      allQuestions.forEach((q) => {
+        const sk = getSubjectKey(q);
+        if (sk) set.add(sk);
+      });
     } else {
       (window.SRK_EXAM_SUBJECTS[examFilter] || []).forEach((s) => set.add(s));
       allQuestions.forEach((q) => {
-        if (q.exam === examFilter && q.subject) set.add(q.subject);
+        if (getExamKey(q) === examFilter) {
+          const sk = getSubjectKey(q);
+          if (sk) set.add(sk);
+        }
       });
     }
     return Array.from(set);
@@ -116,8 +216,8 @@ window.SRK_QUIZ = (() => {
     const diff = document.getElementById('quizDiffFilter').value;
 
     return allQuestions.filter((q) => {
-      if (exam !== 'ALL' && q.exam !== exam) return false;
-      if (subj !== 'ALL' && q.subject !== subj) return false;
+      if (exam !== 'ALL' && getExamKey(q) !== exam) return false;
+      if (subj !== 'ALL' && getSubjectKey(q) !== subj) return false;
       if (diff !== 'ALL' && q.difficulty !== diff) return false;
       return true;
     });
@@ -141,7 +241,6 @@ window.SRK_QUIZ = (() => {
     return copy;
   }
 
-  // Deterministic PRNG (Mulberry32) for Daily 10-Question Drill
   function hashSeed(str) {
     let h = 2166136261 >>> 0;
     for (let i = 0; i < str.length; i++) {
@@ -187,14 +286,14 @@ window.SRK_QUIZ = (() => {
     stopTimer();
     session = {
       id: `sess-${Date.now()}`,
-      mode, // 'practice' | 'exam'
+      mode,
       negMark: Number(negMark) || 0,
       isDaily: Boolean(isDaily),
       examLabelKey: examLabelKey || 'ALL',
       subjectLabelKey: subjectLabelKey || 'ALL',
       questions,
       index: 0,
-      responses: {}, // qId -> { choice: number|null, visited: bool, marked: bool, checked: bool }
+      responses: {},
       startedAt: Date.now(),
       durationSec: mode === 'exam' ? Math.max(60, Number(durationMin || 15) * 60) : 0,
       elapsedSec: 0,
@@ -208,9 +307,8 @@ window.SRK_QUIZ = (() => {
     document.getElementById('practiceResultPanel').style.display = 'none';
     document.getElementById('practiceActivePanel').style.display = 'block';
 
-    // Switch to Practice view tab cleanly
     window.SRK_APP.switchTab('practice', true);
-
+    syncBilingualControlsUI();
     populateSectionJump();
     renderActiveQuestion();
     renderPalette();
@@ -257,7 +355,7 @@ window.SRK_QUIZ = (() => {
   function populateSectionJump() {
     const sel = document.getElementById('quizSectionJump');
     if (!sel || !session) return;
-    const subjects = Array.from(new Set(session.questions.map((q) => q.subject)));
+    const subjects = Array.from(new Set(session.questions.map((q) => getSubjectKey(q))));
     sel.innerHTML = '';
     const allOpt = document.createElement('option');
     allOpt.value = 'ALL';
@@ -307,7 +405,7 @@ window.SRK_QUIZ = (() => {
     const grid = document.getElementById('quizPaletteGrid');
     grid.innerHTML = '';
     session.questions.forEach((q, idx) => {
-      if (session.sectionFilter !== 'ALL' && q.subject !== session.sectionFilter) return;
+      if (session.sectionFilter !== 'ALL' && getSubjectKey(q) !== session.sectionFilter) return;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = getPaletteClass(q, idx);
@@ -332,23 +430,25 @@ window.SRK_QUIZ = (() => {
     const r = ensureResp(q.id);
     r.visited = true;
 
-    const qText = window.SRK_I18N.resolveField(q.question, lang);
+    const secLang = getEffectiveSecondaryLang();
     const opts = window.SRK_I18N.resolveField(q.options, lang);
-    const expText = window.SRK_I18N.resolveField(q.explanation, lang);
+    const secOpts = bilingualEnabled ? window.SRK_I18N.resolveField(q.options, secLang) : [];
+    const topicText = window.SRK_I18N.resolveField(q.topic, lang);
+    const ansIdx = getCorrectIdx(q);
 
     document.getElementById('quizCounter').textContent = `${t('questionWord')} ${session.index + 1} ${t('ofWord')} ${session.questions.length}`;
     document.getElementById('quizModeBadge').textContent = session.mode === 'exam' ? t('modeExam') : t('modePractice');
 
     const tagsEl = document.getElementById('quizQuestionTags');
     tagsEl.innerHTML = `
-      <span class="badge badge-info">${esc(window.SRK_I18N.examLabel(lang, q.exam))}</span>
-      <span class="badge">${esc(window.SRK_I18N.subjectLabel(lang, q.subject))}</span>
-      ${q.topic ? `<span class="badge">${esc(q.topic)}</span>` : ''}
+      <span class="badge badge-info">${esc(resolveExamLabel(q))}</span>
+      <span class="badge">${esc(resolveSubjectLabel(q))}</span>
+      ${topicText ? `<span class="badge">${esc(topicText)}</span>` : ''}
       <span class="badge badge-warn">${esc(window.SRK_I18N.difficultyLabel(lang, q.difficulty || 'medium'))}</span>
       ${session.negMark > 0 ? `<span class="badge badge-bad">-${session.negMark}</span>` : ''}
     `;
 
-    document.getElementById('quizQuestionText').textContent = qText;
+    document.getElementById('quizQuestionText').innerHTML = renderBilingualTextBlock(q.question, lang, secLang, '');
 
     const bkBtn = document.getElementById('quizBookmarkBtn');
     const isBk = bookmarkSet.has(q.id);
@@ -372,13 +472,19 @@ window.SRK_QUIZ = (() => {
       const showReveal = session.mode === 'practice' && r.checked;
 
       if (showReveal) {
-        if (optIdx === q.answerIndex) btn.classList.add('correct');
-        else if (isSelected && optIdx !== q.answerIndex) btn.classList.add('wrong');
+        if (optIdx === ansIdx) btn.classList.add('correct');
+        else if (isSelected && optIdx !== ansIdx) btn.classList.add('wrong');
       } else if (isSelected) {
         btn.classList.add('selected');
       }
 
-      btn.innerHTML = `<span class="option-key">${letters[optIdx] || (optIdx + 1)}</span><span>${esc(optText)}</span>`;
+      const secOptText = secOpts[optIdx];
+      const showDualOpt = bilingualEnabled && hasDifferentSecondary(optText, secOptText);
+      const optInner = showDualOpt
+        ? `<div class="opt-bilingual"><span>${esc(optText)}</span><span class="opt-sec-text">${esc(secOptText)}</span></div>`
+        : `<span>${esc(optText)}</span>`;
+
+      btn.innerHTML = `<span class="option-key">${letters[optIdx] || (optIdx + 1)}</span>${optInner}`;
       btn.addEventListener('click', () => {
         if (session.mode === 'practice' && r.checked) return;
         r.choice = optIdx;
@@ -394,11 +500,11 @@ window.SRK_QUIZ = (() => {
 
     const expBox = document.getElementById('quizExplanationBox');
     if (session.mode === 'practice' && r.checked) {
-      const ok = r.choice === q.answerIndex;
+      const ok = r.choice === ansIdx;
       expBox.style.display = 'block';
       expBox.innerHTML = `
         <strong>${ok ? `✓ ${t('correctTag')}` : `✗ ${t('wrongTag')}`} — ${t('explanationTitle')}</strong>
-        <div>${esc(expText || '—')}</div>
+        ${renderBilingualTextBlock(q.explanation || '—', lang, secLang, '')}
       `;
     } else {
       expBox.style.display = 'none';
@@ -411,21 +517,17 @@ window.SRK_QUIZ = (() => {
   }
 
   async function handleImmediatePracticeLog(q, optIdx) {
-    if (optIdx !== q.answerIndex) {
-      await window.SRK_DB.put('mistakes', {
+    if (optIdx !== getCorrectIdx(q)) {
+      const nextCount = ((mistakeMap.get(q.id)?.wrongCount) || 0) + 1;
+      const entry = {
         questionId: q.id,
-        exam: q.exam,
-        subject: q.subject,
-        wrongCount: ((mistakeMap.get(q.id)?.wrongCount) || 0) + 1,
+        exam: getExamKey(q),
+        subject: getSubjectKey(q),
+        wrongCount: nextCount,
         lastWrongAt: new Date().toISOString()
-      });
-      mistakeMap.set(q.id, {
-        questionId: q.id,
-        exam: q.exam,
-        subject: q.subject,
-        wrongCount: ((mistakeMap.get(q.id)?.wrongCount) || 0) + 1,
-        lastWrongAt: new Date().toISOString()
-      });
+      };
+      await window.SRK_DB.put('mistakes', entry);
+      mistakeMap.set(q.id, entry);
     }
   }
 
@@ -460,17 +562,18 @@ window.SRK_QUIZ = (() => {
     for (const q of session.questions) {
       const r = session.responses[q.id];
       const choice = r ? r.choice : null;
+      const ansIdx = getCorrectIdx(q);
       if (choice === null || choice === undefined) {
         skipped++;
-      } else if (choice === q.answerIndex) {
+      } else if (choice === ansIdx) {
         correct++;
       } else {
         wrong++;
         wrongQuestions.push(q);
         await window.SRK_DB.put('mistakes', {
           questionId: q.id,
-          exam: q.exam,
-          subject: q.subject,
+          exam: getExamKey(q),
+          subject: getSubjectKey(q),
           wrongCount: ((mistakeMap.get(q.id)?.wrongCount) || 0) + 1,
           lastWrongAt: new Date().toISOString()
         });
@@ -527,6 +630,7 @@ window.SRK_QUIZ = (() => {
   function renderResultPanel() {
     if (!lastResult) return;
     const { record, questions, responses, wrongQuestions } = lastResult;
+    const secLang = getEffectiveSecondaryLang();
 
     document.getElementById('practiceSetupPanel').style.display = 'none';
     document.getElementById('practiceActivePanel').style.display = 'none';
@@ -545,13 +649,10 @@ window.SRK_QUIZ = (() => {
     document.getElementById('resSkipped').textContent = String(record.skipped);
     document.getElementById('resPenalty').textContent = record.penalty > 0 ? `-${record.penalty}` : '0';
 
-    const retakeWrongBtn = document.getElementById('resRetakeWrongBtn');
-    retakeWrongBtn.disabled = wrongQuestions.length === 0;
+    document.getElementById('resRetakeWrongBtn').disabled = wrongQuestions.length === 0;
 
-    // Render shareable scorecard canvas
     renderScorecardCanvas(record);
 
-    // Render detailed answer review
     const reviewEl = document.getElementById('resReviewList');
     reviewEl.innerHTML = '';
     const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -559,14 +660,13 @@ window.SRK_QUIZ = (() => {
     questions.forEach((q, idx) => {
       const r = responses[q.id];
       const choice = r ? r.choice : null;
-      const isOk = choice === q.answerIndex;
+      const ansIdx = getCorrectIdx(q);
+      const isOk = choice === ansIdx;
       const isSkip = choice === null || choice === undefined;
 
       const card = document.createElement('div');
       card.className = 'card stack-sm';
-      const qText = window.SRK_I18N.resolveField(q.question, lang);
       const opts = window.SRK_I18N.resolveField(q.options, lang);
-      const exp = window.SRK_I18N.resolveField(q.explanation, lang);
 
       const statusBadge = isSkip
         ? `<span class="badge">${t('skippedTag')}</span>`
@@ -579,18 +679,18 @@ window.SRK_QUIZ = (() => {
           <div class="row">
             <strong>#${idx + 1}</strong>
             ${statusBadge}
-            <span class="badge">${esc(window.SRK_I18N.subjectLabel(lang, q.subject))}</span>
+            <span class="badge">${esc(resolveSubjectLabel(q))}</span>
           </div>
           <button type="button" class="btn btn-sm btn-ghost rev-bk-btn" data-qid="${esc(q.id)}">
             ${bookmarkSet.has(q.id) ? `★ ${t('bookmarkRemove')}` : `☆ ${t('bookmarkAdd')}`}
           </button>
         </div>
-        <div class="question-text" style="font-size:0.98rem;">${esc(qText)}</div>
+        <div class="question-text" style="font-size:0.98rem;">${renderBilingualTextBlock(q.question, lang, secLang, '')}</div>
         <div style="font-size:0.9rem;color:var(--ink-secondary);">
           ${!isSkip ? `<div><strong>${esc(t('yourAnswerLabel'))}:</strong> ${letters[choice] || (choice + 1)}. ${esc(opts[choice] || '')}</div>` : ''}
-          <div><strong>${t('correctTag')}:</strong> ${letters[q.answerIndex] || (q.answerIndex + 1)}. ${esc(opts[q.answerIndex] || '')}</div>
+          <div><strong>${t('correctTag')}:</strong> ${letters[ansIdx] || (ansIdx + 1)}. ${esc(opts[ansIdx] || '')}</div>
         </div>
-        ${exp ? `<div class="explanation-box"><strong>${t('explanationTitle')}</strong><div>${esc(exp)}</div></div>` : ''}
+        ${q.explanation ? `<div class="explanation-box"><strong>${t('explanationTitle')}</strong>${renderBilingualTextBlock(q.explanation, lang, secLang, '')}</div>` : ''}
       `;
       card.querySelector('.rev-bk-btn').addEventListener('click', () => {
         toggleBookmark(q.id).then(() => renderResultPanel());
@@ -608,14 +708,12 @@ window.SRK_QUIZ = (() => {
     canvas.width = W;
     canvas.height = H;
 
-    // Warm archival light scorecard for high readability in WhatsApp/Telegram & grayscale
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, '#FFF8EF');
     grad.addColorStop(1, '#F3E8D8');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, W, H);
 
-    // Outer frame
     ctx.strokeStyle = '#B8360D';
     ctx.lineWidth = 10;
     ctx.strokeRect(20, 20, W - 40, H - 40);
@@ -624,11 +722,9 @@ window.SRK_QUIZ = (() => {
     ctx.lineWidth = 2;
     ctx.strokeRect(34, 34, W - 68, H - 68);
 
-    // Header band
     ctx.fillStyle = '#B8360D';
     ctx.fillRect(46, 46, W - 92, 108);
 
-    // Emblem badge
     ctx.fillStyle = '#FFD54F';
     roundRect(ctx, 72, 66, 68, 68, 16);
     ctx.fill();
@@ -638,7 +734,6 @@ window.SRK_QUIZ = (() => {
     ctx.textBaseline = 'middle';
     ctx.fillText('श्री', 106, 101);
 
-    // Title
     ctx.textAlign = 'left';
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 40px "Noto Serif Devanagari", Georgia, serif';
@@ -648,7 +743,6 @@ window.SRK_QUIZ = (() => {
     ctx.fillStyle = '#FFF0D1';
     ctx.fillText(window.SRK_I18N.formatLocalizedDate(new Date(record.date), lang), 162, 128);
 
-    // Exam & Subject Info
     ctx.fillStyle = '#1A1614';
     ctx.font = 'bold 28px "Noto Sans Devanagari", system-ui, sans-serif';
     const examTitle = window.SRK_I18N.examLabel(lang, record.exam);
@@ -659,7 +753,6 @@ window.SRK_QUIZ = (() => {
     ctx.font = '24px "Noto Sans Devanagari", system-ui, sans-serif';
     ctx.fillText(`${subjTitle}  •  ${record.isDaily ? t('navDaily') : (record.mode === 'exam' ? t('modeExam') : t('modePractice'))}`, 72, 240);
 
-    // Stat tiles
     const tiles = [
       { label: t('scoreLabel'), val: `${record.score} / ${record.total}`, bg: '#FFFFFF', fg: '#B8360D' },
       { label: t('accuracyLabel'), val: `${record.accuracy}%`, bg: '#E6F4EA', fg: '#175C2B' },
@@ -692,7 +785,6 @@ window.SRK_QUIZ = (() => {
       ctx.fillText(tile.val, x + tileW / 2, startY + 98);
     });
 
-    // Breakdown strip
     ctx.textAlign = 'center';
     ctx.fillStyle = '#1A1614';
     ctx.font = 'bold 23px "Noto Sans Devanagari", system-ui, sans-serif';
@@ -702,7 +794,6 @@ window.SRK_QUIZ = (() => {
       488
     );
 
-    // Footer divider
     ctx.strokeStyle = '#C7BAA9';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -799,7 +890,7 @@ window.SRK_QUIZ = (() => {
     }
 
     if (subjFilter !== 'ALL') {
-      items = items.filter((q) => q.subject === subjFilter);
+      items = items.filter((q) => getSubjectKey(q) === subjFilter);
     }
 
     drillBtn.disabled = items.length === 0;
@@ -816,19 +907,19 @@ window.SRK_QUIZ = (() => {
     }
 
     const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const secLang = getEffectiveSecondaryLang();
     items.forEach((q) => {
       const card = document.createElement('div');
       card.className = 'card stack-sm';
-      const qText = window.SRK_I18N.resolveField(q.question, lang);
       const opts = window.SRK_I18N.resolveField(q.options, lang);
-      const exp = window.SRK_I18N.resolveField(q.explanation, lang);
+      const ansIdx = getCorrectIdx(q);
       const mInfo = mistakeMap.get(q.id);
 
       card.innerHTML = `
         <div class="row-between">
           <div class="row">
-            <span class="badge badge-info">${esc(window.SRK_I18N.examLabel(lang, q.exam))}</span>
-            <span class="badge">${esc(window.SRK_I18N.subjectLabel(lang, q.subject))}</span>
+            <span class="badge badge-info">${esc(resolveExamLabel(q))}</span>
+            <span class="badge">${esc(resolveSubjectLabel(q))}</span>
             ${revisionTab === 'mistakes' && mInfo ? `<span class="badge badge-bad">×${mInfo.wrongCount || 1}</span>` : ''}
           </div>
           <div class="row">
@@ -837,9 +928,9 @@ window.SRK_QUIZ = (() => {
             </button>
           </div>
         </div>
-        <div class="question-text" style="font-size:0.98rem;">${esc(qText)}</div>
-        <div style="font-size:0.9rem;"><strong>${t('correctTag')}:</strong> ${letters[q.answerIndex] || ''}. ${esc(opts[q.answerIndex] || '')}</div>
-        ${exp ? `<div class="explanation-box"><strong>${t('explanationTitle')}</strong><div>${esc(exp)}</div></div>` : ''}
+        <div class="question-text" style="font-size:0.98rem;">${renderBilingualTextBlock(q.question, lang, secLang, '')}</div>
+        <div style="font-size:0.9rem;"><strong>${t('correctTag')}:</strong> ${letters[ansIdx] || ''}. ${esc(opts[ansIdx] || '')}</div>
+        ${q.explanation ? `<div class="explanation-box"><strong>${t('explanationTitle')}</strong>${renderBilingualTextBlock(q.explanation, lang, secLang, '')}</div>` : ''}
       `;
 
       card.querySelector('.rev-action-btn').addEventListener('click', async () => {
@@ -861,7 +952,7 @@ window.SRK_QUIZ = (() => {
 
   function startDailyDrill() {
     const exam = document.getElementById('dailyExamFilter')?.value || 'ALL';
-    const pool = exam === 'ALL' ? allQuestions : allQuestions.filter((q) => q.exam === exam);
+    const pool = exam === 'ALL' ? allQuestions : allQuestions.filter((q) => getExamKey(q) === exam);
     const dailySet = buildDeterministicDaily(pool.length ? pool : allQuestions, 10);
     startSession({
       questions: dailySet,
@@ -876,6 +967,41 @@ window.SRK_QUIZ = (() => {
 
   function init(initialLang) {
     lang = initialLang;
+    try {
+      bilingualEnabled = localStorage.getItem(BILINGUAL_KEY) === '1';
+      const savedPair = localStorage.getItem(BILINGUAL_PAIR_KEY);
+      if (savedPair && ['en', 'hi', 'sa'].includes(savedPair)) secondaryLang = savedPair;
+    } catch (_) {}
+
+    const biBtn = document.getElementById('quizBilingualBtn');
+    const biSel = document.getElementById('quizSecondaryLang');
+    const setupBiChk = document.getElementById('quizSetupBilingualChk');
+
+    const toggleBilingual = (nextState) => {
+      bilingualEnabled = typeof nextState === 'boolean' ? nextState : !bilingualEnabled;
+      try { localStorage.setItem(BILINGUAL_KEY, bilingualEnabled ? '1' : '0'); } catch (_) {}
+      if (setupBiChk) setupBiChk.checked = bilingualEnabled;
+      syncBilingualControlsUI();
+      if (session) renderActiveQuestion();
+      else if (lastResult && document.getElementById('practiceResultPanel').style.display !== 'none') renderResultPanel();
+      renderRevisionList();
+    };
+
+    if (biBtn) biBtn.addEventListener('click', () => toggleBilingual());
+    if (setupBiChk) {
+      setupBiChk.checked = bilingualEnabled;
+      setupBiChk.addEventListener('change', (e) => toggleBilingual(e.target.checked));
+    }
+    if (biSel) {
+      biSel.addEventListener('change', (e) => {
+        secondaryLang = e.target.value;
+        try { localStorage.setItem(BILINGUAL_PAIR_KEY, secondaryLang); } catch (_) {}
+        if (session) renderActiveQuestion();
+        else if (lastResult && document.getElementById('practiceResultPanel').style.display !== 'none') renderResultPanel();
+        renderRevisionList();
+      });
+    }
+    syncBilingualControlsUI();
 
     document.getElementById('quizExamFilter').addEventListener('change', () => {
       const ex = document.getElementById('quizExamFilter').value;
@@ -947,7 +1073,7 @@ window.SRK_QUIZ = (() => {
       if (!session) return;
       session.sectionFilter = e.target.value;
       if (session.sectionFilter !== 'ALL') {
-        const firstIdx = session.questions.findIndex((q) => q.subject === session.sectionFilter);
+        const firstIdx = session.questions.findIndex((q) => getSubjectKey(q) === session.sectionFilter);
         if (firstIdx >= 0) goToIndex(firstIdx);
         else renderPalette();
       } else {
@@ -955,7 +1081,6 @@ window.SRK_QUIZ = (() => {
       }
     });
 
-    // Result actions
     document.getElementById('resShareBtn').addEventListener('click', shareScorecard);
     document.getElementById('resDownloadBtn').addEventListener('click', downloadScorecard);
     document.getElementById('resRetakeWrongBtn').addEventListener('click', () => {
@@ -976,10 +1101,8 @@ window.SRK_QUIZ = (() => {
       document.getElementById('practiceSetupPanel').style.display = 'block';
     });
 
-    // Daily drill
     document.getElementById('dailyStartBtn').addEventListener('click', startDailyDrill);
 
-    // Revision subtabs
     document.getElementById('revTabMistakes').addEventListener('click', () => {
       revisionTab = 'mistakes';
       document.getElementById('revTabMistakes').classList.add('active');
@@ -997,7 +1120,7 @@ window.SRK_QUIZ = (() => {
       const qById = new Map(allQuestions.map((q) => [q.id, q]));
       const subjFilter = document.getElementById('revSubjectFilter').value;
       const source = revisionTab === 'mistakes' ? Array.from(mistakeMap.keys()) : Array.from(bookmarkSet);
-      const list = source.map((id) => qById.get(id)).filter((q) => q && (subjFilter === 'ALL' || q.subject === subjFilter));
+      const list = source.map((id) => qById.get(id)).filter((q) => q && (subjFilter === 'ALL' || getSubjectKey(q) === subjFilter));
       startSession({
         questions: shuffleArray(list),
         mode: 'practice',
@@ -1012,11 +1135,16 @@ window.SRK_QUIZ = (() => {
 
   function setLanguage(newLang) {
     lang = newLang;
+    syncBilingualControlsUI();
     populateExamAndSubjectFilters();
     updateMatchingCount();
     renderDailyCard();
     renderRevisionList();
     if (session) {
+      const timerLabel = document.getElementById('quizTimerLabel');
+      if (timerLabel) {
+        timerLabel.textContent = session.mode === 'exam' ? t('timeLeft') : t('timeElapsed');
+      }
       populateSectionJump();
       renderActiveQuestion();
       renderPalette();
@@ -1025,5 +1153,5 @@ window.SRK_QUIZ = (() => {
     }
   }
 
-  return { init, setLanguage, refreshBank, startDailyDrill, getExamList, getSubjectList };
+  return { init, setLanguage, refreshBank, startDailyDrill, getExamList, getSubjectList, getExamKey, getSubjectKey };
 })();

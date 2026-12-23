@@ -8,7 +8,7 @@
 
 window.SRK_DB = (() => {
   const DB_NAME = 'SRK_Pratispardha_DB';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   let dbInstance = null;
 
   const STORES = [
@@ -20,6 +20,8 @@ window.SRK_DB = (() => {
     { name: 'notes', keyPath: 'id' },
     { name: 'countdowns', keyPath: 'id' },
     { name: 'syllabus', keyPath: 'id' },
+    { name: 'savedResources', keyPath: 'id' },
+    { name: 'customResources', keyPath: 'id' },
     { name: 'meta', keyPath: 'key' }
   ];
 
@@ -80,6 +82,15 @@ window.SRK_DB = (() => {
     return tx(storeName, 'readwrite', (s) => s.clear());
   }
 
+  function canonicalKey(val, fallback) {
+    if (val == null) return fallback || '';
+    if (typeof val === 'string') return val.trim();
+    if (typeof val === 'object') {
+      return String(val.en || val.hi || val.sa || Object.values(val)[0] || fallback || '').trim();
+    }
+    return String(val).trim();
+  }
+
   function normalizeQuestionText(q) {
     if (!q) return '';
     if (typeof q === 'string') return q.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -110,32 +121,42 @@ window.SRK_DB = (() => {
   async function seedIfNeeded() {
     await open();
     const seededMeta = await get('meta', 'starterSeededVersion');
-    const currentSeedVer = 2;
+    const currentSeedVer = 3; // v3: Native trilingual {en, hi, sa} starter bank upgrade (non-destructive)
 
     if (!seededMeta || seededMeta.value < currentSeedVer) {
-      const existingStarter = await getAll('questions');
-      const existingIds = new Set(existingStarter.map((q) => q.id));
-
+      // Upgrade built-in starter questions in-place without touching custom packs or user progress
       for (const q of window.SRK_STARTER_QUESTIONS) {
-        if (!existingIds.has(q.id)) {
-          await put('questions', {
-            ...q,
-            packId: window.SRK_STARTER_PACK_ID
-          });
-        }
+        await put('questions', {
+          ...q,
+          packId: window.SRK_STARTER_PACK_ID
+        });
       }
 
       await put('packs', {
         id: window.SRK_STARTER_PACK_ID,
-        name: 'Built-in Starter Bank',
+        name: 'Built-in Starter Bank (Trilingual)',
         builtIn: true,
         importedAt: new Date().toISOString()
       });
 
-      const sylCount = (await getAll('syllabus')).length;
-      if (sylCount === 0 && Array.isArray(window.SRK_STARTER_SYLLABUS)) {
+      // Preserve existing user syllabus 'done' state while upgrading titles to trilingual
+      const existingSyl = await getAll('syllabus');
+      if (existingSyl.length === 0 && Array.isArray(window.SRK_STARTER_SYLLABUS)) {
         for (const item of window.SRK_STARTER_SYLLABUS) {
           await put('syllabus', item);
+        }
+      } else if (Array.isArray(window.SRK_STARTER_SYLLABUS)) {
+        const byId = new Map(existingSyl.map((it) => [it.id, it]));
+        for (const item of window.SRK_STARTER_SYLLABUS) {
+          const prev = byId.get(item.id);
+          if (prev) {
+            await put('syllabus', {
+              ...prev,
+              title: item.title
+            });
+          } else {
+            await put('syllabus', item);
+          }
         }
       }
 
@@ -191,22 +212,27 @@ window.SRK_DB = (() => {
     }
     if (!optionsValid) return null;
 
-    const ansIdx = Number(raw.answerIndex);
+    const rawIdx = raw.correctIndex !== undefined ? raw.correctIndex : raw.answerIndex;
+    const ansIdx = Number(rawIdx);
     if (!Number.isInteger(ansIdx) || ansIdx < 0) return null;
 
     const sampleOpts = Array.isArray(raw.options) ? raw.options : Object.values(raw.options)[0];
     if (ansIdx >= sampleOpts.length) return null;
 
     const id = raw.id ? String(raw.id).trim() : `q-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const exam = raw.exam ? String(raw.exam).trim() : 'General';
-    const subject = raw.subject ? String(raw.subject).trim() : 'General Studies';
-    const topic = raw.topic ? String(raw.topic).trim() : '';
+    const examKey = canonicalKey(raw.examKey || raw.exam, 'General');
+    const subjectKey = canonicalKey(raw.subjectKey || raw.subject, 'General Studies');
+    const exam = (raw.exam && typeof raw.exam === 'object') ? raw.exam : examKey;
+    const subject = (raw.subject && typeof raw.subject === 'object') ? raw.subject : subjectKey;
+    const topic = raw.topic || '';
     const diff = ['easy', 'medium', 'hard'].includes(String(raw.difficulty || '').toLowerCase())
       ? String(raw.difficulty).toLowerCase()
       : 'medium';
 
     return {
       id,
+      examKey,
+      subjectKey,
       exam,
       subject,
       topic,
@@ -214,6 +240,7 @@ window.SRK_DB = (() => {
       lang: raw.lang || 'en',
       question: raw.question,
       options: raw.options,
+      correctIndex: ansIdx,
       answerIndex: ansIdx,
       explanation: raw.explanation || ''
     };
@@ -240,7 +267,11 @@ window.SRK_DB = (() => {
 
     const existing = await getAll('questions');
     const existingIds = new Set(existing.map((q) => q.id));
-    const existingTexts = new Set(existing.map((q) => `${q.exam}::${q.subject}::${normalizeQuestionText(q.question)}`));
+    const existingTexts = new Set(existing.map((q) => {
+      const ek = q.examKey || canonicalKey(q.exam);
+      const sk = q.subjectKey || canonicalKey(q.subject);
+      return `${ek}::${sk}::${normalizeQuestionText(q.question)}`;
+    }));
 
     const packId = `pack-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     let added = 0;
@@ -253,7 +284,7 @@ window.SRK_DB = (() => {
         invalid++;
         continue;
       }
-      const sig = `${clean.exam}::${clean.subject}::${normalizeQuestionText(clean.question)}`;
+      const sig = `${clean.examKey}::${clean.subjectKey}::${normalizeQuestionText(clean.question)}`;
       if (existingIds.has(clean.id) || existingTexts.has(sig)) {
         skipped++;
         continue;
@@ -288,10 +319,10 @@ window.SRK_DB = (() => {
   }
 
   async function exportFullBackup() {
-    const data = {
+    return {
       app: 'Shri Pratispardha',
       dbName: DB_NAME,
-      schemaVersion: 1,
+      schemaVersion: 2,
       exportedAt: new Date().toISOString(),
       stores: {
         questions: await getAll('questions'),
@@ -302,17 +333,18 @@ window.SRK_DB = (() => {
         notes: await getAll('notes'),
         countdowns: await getAll('countdowns'),
         syllabus: await getAll('syllabus'),
+        savedResources: await getAll('savedResources'),
+        customResources: await getAll('customResources'),
         meta: await getAll('meta')
       }
     };
-    return data;
   }
 
   async function importFullBackup(backupObj) {
     if (!backupObj || typeof backupObj !== 'object' || !backupObj.stores || typeof backupObj.stores !== 'object') {
       throw new Error('INVALID_BACKUP');
     }
-    const storeNames = ['questions', 'packs', 'history', 'bookmarks', 'mistakes', 'notes', 'countdowns', 'syllabus', 'meta'];
+    const storeNames = ['questions', 'packs', 'history', 'bookmarks', 'mistakes', 'notes', 'countdowns', 'syllabus', 'savedResources', 'customResources', 'meta'];
     for (const name of storeNames) {
       if (Array.isArray(backupObj.stores[name])) {
         await clear(name);
@@ -332,6 +364,7 @@ window.SRK_DB = (() => {
     put,
     remove,
     clear,
+    canonicalKey,
     seedIfNeeded,
     todayKey,
     getStats,

@@ -1391,6 +1391,364 @@ tr:last-child td {
   }
 }
 
+/* ==================== BILINGUAL SPLIT VIEW ==================== */
+.bilingual-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.bilingual-toggle-btn {
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.34rem 0.78rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.14s ease;
+}
+
+.bilingual-toggle-btn:hover {
+  border-color: var(--accent);
+}
+
+.bilingual-toggle-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+.bilingual-sec-select {
+  width: auto;
+  min-width: 112px;
+  padding: 0.28rem 0.55rem;
+  font-size: 0.82rem;
+  border-radius: 999px;
+}
+
+.bilingual-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.bi-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+}
+
+.bi-col-secondary {
+  border-left: 2px solid var(--border-strong);
+  padding-left: 0.85rem;
+  color: var(--ink-secondary);
+}
+
+.bi-lang-tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  padding: 0.08rem 0.42rem;
+  border-radius: 4px;
+}
+
+.opt-bilingual {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.opt-sec-text {
+  font-size: 0.88em;
+  color: var(--ink-secondary);
+  border-top: 1px dashed var(--border);
+  padding-top: 0.16rem;
+}
+
+/* ==================== RESOURCES HUB ==================== */
+.res-pib-card {
+  border-top: 4px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+}
+
+.res-portal-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.res-card-title {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.res-card-source {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.res-card-desc {
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+/* Classical Sanskrit Sahitya Banner & 2-Column Library */
+.sanskrit-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid #C88A14;
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.5rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+[data-theme="dark"] .sanskrit-banner {
+  background: #231D16;
+  border-color: #4B3E31;
+  border-top-color: #E3B34C;
+}
+
+.sanskrit-quote-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.sanskrit-quote {
+  font-family: var(--font-serif);
+  font-size: clamp(1.25rem, 2.3vw, 1.65rem);
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.5;
+}
+
+.sanskrit-rule {
+  flex: 1;
+  min-width: 48px;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+  opacity: 0.45;
+}
+
+.sanskrit-search-bar {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.sanskrit-search-bar .input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.sanskrit-division {
+  padding-top: 0.5rem;
+}
+
+.sanskrit-division-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1.5px solid var(--border-strong);
+  margin-bottom: 0.25rem;
+}
+
+.sanskrit-division-head h3 {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.sanskrit-div-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.sanskrit-div-sub {
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.sanskrit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.sanskrit-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.95rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+[data-theme="dark"] .sanskrit-card {
+  background: #201A15;
+  border-color: #3F352C;
+}
+
+.sanskrit-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.sanskrit-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.sanskrit-card-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.5;
+}
+
+.sanskrit-card-title:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.sanskrit-card-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-top: 0.16rem;
+}
+
+.sanskrit-emblem {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.82;
+}
+
+.sanskrit-card-desc {
+  font-size: 0.89rem;
+  color: var(--ink-secondary);
+  line-height: 1.58;
+  flex: 1;
+}
+
+.sanskrit-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.8rem;
+}
+
+.sanskrit-link {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sanskrit-link:hover {
+  text-decoration: underline;
+}
+
+/* Quick Note Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 820;
+  background: rgba(15, 12, 10, 0.52);
+  display: none;
+  justify-content: flex-end;
+}
+
+.drawer-backdrop.open {
+  display: flex;
+}
+
+.drawer-panel {
+  width: min(460px, 100%);
+  height: 100%;
+  background: var(--surface);
+  border-left: 1.5px solid var(--border-strong);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  box-shadow: var(--shadow-md);
+  overflow-y: auto;
+}
+
+/* Embedded Shri Sarvam Stage */
+.embedded-stage .topbar-inner {
+  padding: 0.42rem 0.75rem;
+}
+
+@media (max-width: 780px) {
+  .bilingual-split {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+  .bi-col-secondary {
+    border-left: 0;
+    border-top: 1.5px dashed var(--border-strong);
+    padding-left: 0;
+    padding-top: 0.55rem;
+  }
+  .sanskrit-grid {
+    grid-template-columns: 1fr;
+  }
+  .sanskrit-card-top {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .sanskrit-card-author {
+    white-space: normal;
+  }
+}
+
 @media print {
   .topbar, .nav-bar, .site-footer, .toast-container, .no-print {
     display: none !important;
@@ -1400,3 +1758,4 @@ tr:last-child td {
     color: #000;
   }
 }
+

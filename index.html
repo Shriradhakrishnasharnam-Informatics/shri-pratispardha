@@ -64,6 +64,7 @@
         <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="daily" data-i18n="navDaily">आज का अभ्यास</button>
         <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="revision" data-i18n="navRevision">त्रुटियाँ एवं बुकमार्क</button>
         <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="formsetu" data-i18n="navFormSetu">श्री फ़ॉर्म-सेतु</button>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="resources" data-i18n="navResources">संसाधन केंद्र</button>
         <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="radar" data-i18n="navRadar">राडार एवं नोट्स</button>
         <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="data" data-i18n="navData">पैक एवं बैकअप</button>
       </div>
@@ -84,6 +85,7 @@
             <div class="row" style="margin-top:0.35rem;">
               <button type="button" class="btn btn-primary btn-lg" id="heroDailyBtn" data-i18n="startDailyBtn">आज का 10-प्रश्न अभ्यास शुरू करें</button>
               <button type="button" class="btn btn-lg" data-goto="practice" data-i18n="openMockBtn">मॉक इंजन खोलें</button>
+              <button type="button" class="btn btn-lg" data-goto="resources" data-i18n="openResourcesBtn">संसाधन केंद्र खोलें</button>
               <button type="button" class="btn btn-lg" data-goto="formsetu" data-i18n="openFormSetuBtn">श्री फ़ॉर्म-सेतु खोलें</button>
             </div>
           </div>
@@ -152,6 +154,13 @@
                 <p class="card-subtitle" data-i18n="qaFormDesc"></p>
               </div>
               <div><button type="button" class="btn btn-sm" data-goto="formsetu" data-i18n="openFormSetuBtn"></button></div>
+            </div>
+            <div class="quick-action-card">
+              <div>
+                <div class="card-title" data-i18n="qaResourcesTitle">अभ्यर्थी संसाधन केंद्र</div>
+                <p class="card-subtitle" data-i18n="qaResourcesDesc"></p>
+              </div>
+              <div><button type="button" class="btn btn-primary btn-sm" data-goto="resources" data-i18n="openResourcesBtn"></button></div>
             </div>
             <div class="quick-action-card">
               <div>
@@ -232,10 +241,16 @@
               <input id="quizDurationInput" type="number" class="input" min="1" max="180" value="15" />
             </div>
             <div class="field" style="justify-content:flex-end;">
-              <label class="row" style="cursor:pointer;padding:0.45rem 0;">
-                <input type="checkbox" id="quizShuffleChk" checked style="width:18px;height:18px;accent-color:var(--accent);" />
-                <span data-i18n="shuffleLabel">प्रश्नों का क्रम बदलें</span>
-              </label>
+              <div class="row" style="gap:0.9rem;">
+                <label class="row" style="cursor:pointer;padding:0.4rem 0;">
+                  <input type="checkbox" id="quizShuffleChk" checked style="width:18px;height:18px;accent-color:var(--accent);" />
+                  <span data-i18n="shuffleLabel">प्रश्नों का क्रम बदलें</span>
+                </label>
+                <label class="row" style="cursor:pointer;padding:0.4rem 0;">
+                  <input type="checkbox" id="quizSetupBilingualChk" style="width:18px;height:18px;accent-color:var(--accent);" />
+                  <span data-i18n="bilingualLabel">द्विभाषी मोड</span>
+                </label>
+              </div>
             </div>
           </div>
 
@@ -252,6 +267,14 @@
           <div class="row">
             <strong id="quizCounter">1 / 10</strong>
             <span class="badge badge-accent" id="quizModeBadge"></span>
+            <div class="bilingual-controls">
+              <button type="button" class="bilingual-toggle-btn" id="quizBilingualBtn" aria-pressed="false">⇄ द्विभाषी मोड</button>
+              <select id="quizSecondaryLang" class="select bilingual-sec-select" aria-label="Secondary bilingual language" style="display:none;">
+                <option value="en" data-i18n="bilingualPairEn">+ English</option>
+                <option value="hi" data-i18n="bilingualPairHi">+ हिन्दी</option>
+                <option value="sa" data-i18n="bilingualPairSa">+ संस्कृतम्</option>
+              </select>
+            </div>
           </div>
           <div class="row">
             <div class="timer-box" id="quizTimerBox" aria-live="off">
@@ -668,7 +691,133 @@
       </div>
     </section>
 
+    <!-- ==================== VIEW: RESOURCES HUB ==================== -->
+    <section id="view-resources" class="view-section">
+      <div class="stack-lg">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="resourcesTitle">संसाधन केंद्र</h2>
+            <p class="section-desc" data-i18n="resourcesDesc"></p>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-primary btn-sm open-custom-res-btn" data-i18n="addCustomResBtn">+ कस्टम अध्ययन संसाधन जोड़ें</button>
+          </div>
+        </div>
+
+        <div class="subtab-bar" role="tablist" aria-label="Resources categories">
+          <button type="button" class="chip active" id="resTabBtn-pib" data-i18n="resTabPib">PIB एवं समसामयिकी</button>
+          <button type="button" class="chip" id="resTabBtn-sanskrit" data-i18n="resTabSanskrit">संस्कृतसाहित्यम्</button>
+          <button type="button" class="chip" id="resTabBtn-portals" data-i18n="resTabPortals">परीक्षा पोर्टल एवं पाठ्यक्रम</button>
+          <button type="button" class="chip" id="resTabBtn-saved"><span data-i18n="resTabSaved">मेरे सहेजे गए संसाधन</span> (<span id="resSavedCountBadge">0</span>)</button>
+        </div>
+
+        <!-- Sub-panel: PIB & Current Affairs -->
+        <div id="resPanel-pib" class="stack-md">
+          <div>
+            <h3 style="font-size:1.2rem;margin-bottom:0.2rem;" data-i18n="pibHeading"></h3>
+            <p class="card-subtitle" data-i18n="pibSub"></p>
+          </div>
+          <div id="resPibGrid" class="grid-2"></div>
+        </div>
+
+        <!-- Sub-panel: Sanskrit Sahitya Digital Library -->
+        <div id="resPanel-sanskrit" style="display:none;" class="stack-md">
+          <div class="sanskrit-banner">
+            <div class="sanskrit-quote-row">
+              <div class="sanskrit-quote" data-i18n="sanskritQuote">वाक्यं रसात्मकं काव्यम्</div>
+              <div class="sanskrit-rule" aria-hidden="true"></div>
+              <a href="https://sanskritsahitya.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-i18n="sanskritOpenLibBtn">SanskritSahitya.com</a>
+            </div>
+            <h3 class="serif" style="font-size:1.15rem;" data-i18n="sanskritLibTitle"></h3>
+            <p class="card-subtitle" data-i18n="sanskritLibDesc"></p>
+            <div class="sanskrit-search-bar" style="margin-top:0.25rem;">
+              <input id="sanskritSearchInput" type="search" class="input" data-i18n-placeholder="sanskritSearchPlaceholder" />
+              <span class="badge badge-info" id="sanskritMatchCount">64</span>
+            </div>
+          </div>
+
+          <div id="sanskritCatChips" class="chip-row"></div>
+          <div id="sanskritDirectoryContainer" class="stack-lg"></div>
+        </div>
+
+        <!-- Sub-panel: Exam Portals & Syllabi -->
+        <div id="resPanel-portals" style="display:none;" class="stack-md">
+          <div>
+            <h3 style="font-size:1.2rem;margin-bottom:0.2rem;" data-i18n="portalsHeading"></h3>
+            <p class="card-subtitle" data-i18n="portalsSub"></p>
+          </div>
+          <div id="resPortalsGrid" class="grid-2"></div>
+        </div>
+
+        <!-- Sub-panel: My Saved & Custom Resources -->
+        <div id="resPanel-saved" style="display:none;" class="stack-md">
+          <div class="row-between">
+            <button type="button" class="btn btn-primary btn-sm open-custom-res-btn" data-i18n="addCustomResBtn">+ कस्टम अध्ययन संसाधन जोड़ें</button>
+            <div class="row">
+              <input type="file" id="importResFileInput" accept=".json,application/json" class="sr-only" />
+              <button type="button" class="btn btn-sm" id="exportResBtn" data-i18n="exportResBtn"></button>
+              <button type="button" class="btn btn-sm" id="importResBtn" data-i18n="importResBtn"></button>
+            </div>
+          </div>
+          <div id="resSavedGrid" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
+
+  <!-- PIB Quick Study Note Drawer -->
+  <div id="pibNoteDrawer" class="drawer-backdrop" aria-hidden="true">
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="pibDrawerTitleHeading">
+      <div class="row-between">
+        <h3 id="pibDrawerTitleHeading" class="card-title" style="margin:0;" data-i18n="pibDrawerTitle"></h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="pibDrawerCloseBtn" data-i18n="closeBtn"></button>
+      </div>
+      <div class="badge badge-info" id="pibDrawerItemTitle" style="align-self:flex-start;"></div>
+      <textarea id="pibDrawerTextarea" class="textarea" style="min-height:200px;" data-i18n-placeholder="pibDrawerPlaceholder"></textarea>
+      <p style="font-size:0.82rem;color:var(--ink-muted);" data-i18n="pibDrawerHint"></p>
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="pibDrawerSaveBtn" data-i18n="pibDrawerSaveBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Study Resource Modal -->
+  <div id="customResModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customResModalHeading">
+    <div class="modal-dialog">
+      <div class="row-between">
+        <h3 id="customResModalHeading" class="card-title" style="margin:0;" data-i18n="customResModalTitle"></h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="customResCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="customResForm" class="stack-md">
+        <div class="field">
+          <label for="customResTitleInput" data-i18n="customResTitleLabel"></label>
+          <input id="customResTitleInput" type="text" class="input" required data-i18n-placeholder="customResTitlePlaceholder" />
+        </div>
+        <div class="field">
+          <label for="customResUrlInput" data-i18n="customResUrlLabel"></label>
+          <input id="customResUrlInput" type="url" class="input" required data-i18n-placeholder="customResUrlPlaceholder" />
+        </div>
+        <div class="field">
+          <label for="customResCatSelect" data-i18n="customResCatLabel"></label>
+          <select id="customResCatSelect" class="select">
+            <option value="pib" data-i18n="customResCatPib"></option>
+            <option value="sanskrit" data-i18n="customResCatSanskrit"></option>
+            <option value="portal" data-i18n="customResCatPortal"></option>
+            <option value="other" data-i18n="customResCatOther" selected></option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="customResDescInput" data-i18n="customResDescLabel"></label>
+          <textarea id="customResDescInput" class="textarea" data-i18n-placeholder="customResDescPlaceholder"></textarea>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn btn-primary" data-i18n="saveBtn"></button>
+          <button type="button" class="btn btn-ghost" id="customResCancelBtn" data-i18n="cancelBtn"></button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Footer -->
   <footer class="site-footer">
@@ -691,10 +840,12 @@
   <!-- Scripts (relative paths for GitHub Pages subpath compatibility) -->
   <script src="./js/i18n.js"></script>
   <script src="./js/questions.js"></script>
+  <script src="./js/resources-data.js"></script>
   <script src="./js/db.js"></script>
   <script src="./js/quiz.js"></script>
   <script src="./js/formsetu.js"></script>
   <script src="./js/tools.js"></script>
+  <script src="./js/resources.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

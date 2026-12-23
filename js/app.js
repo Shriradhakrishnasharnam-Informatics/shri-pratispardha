@@ -95,6 +95,7 @@ window.SRK_APP = (() => {
     window.SRK_QUIZ.setLanguage(currentLang);
     window.SRK_FORMSETU.setLanguage(currentLang);
     window.SRK_TOOLS.setLanguage(currentLang);
+    if (window.SRK_RESOURCES) window.SRK_RESOURCES.setLanguage(currentLang);
     renderHomeHistory();
     refreshMetrics();
   }
@@ -116,6 +117,8 @@ window.SRK_APP = (() => {
       window.SRK_TOOLS.refreshAll();
     } else if (tabName === 'radar') {
       window.SRK_TOOLS.refreshAll();
+    } else if (tabName === 'resources' && window.SRK_RESOURCES) {
+      window.SRK_RESOURCES.renderAll();
     } else if (tabName === 'home') {
       refreshMetrics();
       renderHomeHistory();
@@ -165,7 +168,10 @@ window.SRK_APP = (() => {
     if (!grid) return;
     const questions = await window.SRK_DB.getAll('questions');
     const counts = new Map();
-    questions.forEach((q) => counts.set(q.exam, (counts.get(q.exam) || 0) + 1));
+    questions.forEach((q) => {
+      const ek = q.examKey || window.SRK_DB.canonicalKey(q.exam, 'General');
+      counts.set(ek, (counts.get(ek) || 0) + 1);
+    });
 
     const exams = Array.from(new Set([...window.SRK_EXAM_CATEGORIES, ...counts.keys()]));
     grid.innerHTML = '';
@@ -292,11 +298,37 @@ window.SRK_APP = (() => {
     window.addEventListener('online', updateOfflineBadge);
     window.addEventListener('offline', updateOfflineBadge);
 
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('embedded-stage');
+    }
+
+    // Listen for language & theme sync from parent Shri Sarvam (#miniapp-stage)
+    window.addEventListener('message', (event) => {
+      const msg = event.data;
+      if (!msg || typeof msg !== 'object') return;
+      const isValidOrigin =
+        event.origin === window.location.origin ||
+        event.origin === 'https://shriradhakrishnasharnam-informatics.github.io' ||
+        event.origin === 'http://localhost' ||
+        event.origin.startsWith('http://127.0.0.1') ||
+        event.origin.startsWith('http://localhost:');
+      if (!isValidOrigin) return;
+      if (msg.lang && ['hi', 'en', 'sa'].includes(msg.lang) && msg.lang !== currentLang) {
+        setLanguage(msg.lang);
+      }
+      if (msg.theme && (msg.theme === 'dark' || msg.theme === 'light') && msg.theme !== currentTheme) {
+        applyTheme(msg.theme);
+      }
+    });
+
     window.SRK_QUIZ.init(currentLang);
     await window.SRK_QUIZ.refreshBank();
     window.SRK_FORMSETU.init(currentLang);
     window.SRK_TOOLS.init(currentLang);
     await window.SRK_TOOLS.refreshAll();
+    if (window.SRK_RESOURCES) {
+      window.SRK_RESOURCES.init(currentLang);
+    }
 
     await refreshMetrics();
     await renderHomeHistory();
