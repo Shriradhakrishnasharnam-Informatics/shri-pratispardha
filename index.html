@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<!--
+ * Shriradhakrishnasharnam Informatics — Shri Software Ecosystem
+ * Copyright (C) 2026 B. R. Shriradhakrishnasharnam / Shriradhakrishnasharnam Informatics
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
+-->
+<html lang="hi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>श्री प्रतिस्पर्धा — ऑफ़लाइन प्रतियोगी परीक्षा तैयारी एवं अभ्यर्थी उपयोगिता</title>
+  <meta name="description" content="Shri Pratispardha: 100% offline-first All-India competitive exam preparation & aspirant utility PWA in Hindi, English, and Sanskrit." />
+  <meta name="theme-color" content="#B8360D" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@600;700&display=swap" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link" data-i18n="skipToMain">मुख्य सामग्री पर जाएँ</a>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="./favicon.svg" alt="श्री" class="brand-logo" width="40" height="40" />
+        <div class="brand-text">
+          <div class="brand-title" data-i18n="appTitle">श्री प्रतिस्पर्धा</div>
+          <div class="brand-sub" data-i18n="appSub">ऑफ़लाइन प्रतियोगी परीक्षा तैयारी एवं अभ्यर्थी उपयोगिता</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <span class="offline-dot" id="offlineBadge">● ऑफ़लाइन तैयार</span>
+
+        <div class="stats-pill" id="topStatsPill">
+          <span>🔥 <span data-i18n="streakLabel">श्रृंखला</span>: <strong id="topStreakVal">0दि.</strong></span>
+          <span class="stat-sep">|</span>
+          <span>✓ <span data-i18n="practicedLabel">हल किए</span>: <strong id="topSolvedVal">0</strong></span>
+        </div>
+
+        <div class="lang-switcher" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn active" data-lang="hi" aria-pressed="true">हिन्दी</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+          <button type="button" class="lang-btn" data-lang="sa" aria-pressed="false">संस्कृतम्</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="themeToggleBtn" data-i18n-title="themeTooltip" aria-label="Toggle theme">
+          <span id="themeToggleIcon" aria-hidden="true">☾</span>
+          <span id="themeToggleLabel" data-i18n="themeToDark">गहरा</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-bar" role="tablist" aria-label="Primary navigation">
+      <div class="nav-inner">
+        <button type="button" role="tab" aria-selected="true" class="nav-tab active" data-tab="home" data-i18n="navHome">मुख्य पृष्ठ</button>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="practice" data-i18n="navPractice">मॉक एवं अभ्यास</button>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="daily" data-i18n="navDaily">आज का अभ्यास</button>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="revision" data-i18n="navRevision">त्रुटियाँ एवं बुकमार्क</button>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="formsetu" data-i18n="navFormSetu">श्री फ़ॉर्म-सेतु</button>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="radar" data-i18n="navRadar">राडार एवं नोट्स</button>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="data" data-i18n="navData">पैक एवं बैकअप</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="mainContent" class="main-content">
+
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="view-section active" aria-labelledby="heroHeading">
+      <div class="stack-lg">
+        <div class="hero-banner">
+          <div class="hero-copy">
+            <div class="hero-date" id="heroTodayDate">—</div>
+            <h1 id="heroHeading" data-i18n="heroTitle">शांत मन से, 100% ऑफ़लाइन तैयारी।</h1>
+            <p data-i18n="heroDesc">UPSC, राज्य PSC, असिस्टेंट प्रोफ़ेसर / UGC-NET / SET, SSC, रेलवे, बैंकिंग एवं शिक्षण परीक्षाओं के लिए विज्ञापन-मुक्त अभ्यास इंजन।</p>
+            <div class="row" style="margin-top:0.35rem;">
+              <button type="button" class="btn btn-primary btn-lg" id="heroDailyBtn" data-i18n="startDailyBtn">आज का 10-प्रश्न अभ्यास शुरू करें</button>
+              <button type="button" class="btn btn-lg" data-goto="practice" data-i18n="openMockBtn">मॉक इंजन खोलें</button>
+              <button type="button" class="btn btn-lg" data-goto="formsetu" data-i18n="openFormSetuBtn">श्री फ़ॉर्म-सेतु खोलें</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="metric-card">
+            <span class="metric-value" id="mQuestions">0</span>
+            <span class="metric-label" data-i18n="metricQuestions">कुल प्रश्न</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" id="mPracticed">0</span>
+            <span class="metric-label" data-i18n="metricPracticed">कुल हल प्रश्न</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" id="mAccuracy">0%</span>
+            <span class="metric-label" data-i18n="metricAccuracy">औसत सटीकता</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" id="mStreak">0</span>
+            <span class="metric-label" data-i18n="metricStreak">दैनिक श्रृंखला</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" id="mBookmarks">0</span>
+            <span class="metric-label" data-i18n="metricBookmarks">बुकमार्क</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" id="mMistakes">0</span>
+            <span class="metric-label" data-i18n="metricMistakes">लंबित त्रुटियाँ</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" id="mCountdowns">0</span>
+            <span class="metric-label" data-i18n="metricCountdowns">आगामी परीक्षाएँ</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-value" id="mNotes">0</span>
+            <span class="metric-label" data-i18n="metricNotes">सहेजे गए नोट्स</span>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="font-size:1.25rem;margin-bottom:0.75rem;" data-i18n="examStreamsTitle">समर्थित परीक्षा श्रेणियाँ</h2>
+          <div id="homeExamGrid" class="grid-3"></div>
+        </div>
+
+        <div>
+          <h2 style="font-size:1.25rem;margin-bottom:0.75rem;" data-i18n="quickActionsTitle">अध्ययन कार्यक्षेत्र</h2>
+          <div class="grid-2">
+            <div class="quick-action-card">
+              <div>
+                <div class="card-title" data-i18n="qaMockTitle">मॉक टेस्ट एवं अभ्यास इंजन</div>
+                <p class="card-subtitle" data-i18n="qaMockDesc"></p>
+              </div>
+              <div><button type="button" class="btn btn-primary btn-sm" data-goto="practice" data-i18n="openMockBtn"></button></div>
+            </div>
+            <div class="quick-action-card">
+              <div>
+                <div class="card-title" data-i18n="qaDailyTitle">आज का अभ्यास (दैनिक 10)</div>
+                <p class="card-subtitle" data-i18n="qaDailyDesc"></p>
+              </div>
+              <div><button type="button" class="btn btn-sm" data-goto="daily" data-i18n="navDaily"></button></div>
+            </div>
+            <div class="quick-action-card">
+              <div>
+                <div class="card-title" data-i18n="qaFormTitle">श्री फ़ॉर्म-सेतु रिसाइज़र</div>
+                <p class="card-subtitle" data-i18n="qaFormDesc"></p>
+              </div>
+              <div><button type="button" class="btn btn-sm" data-goto="formsetu" data-i18n="openFormSetuBtn"></button></div>
+            </div>
+            <div class="quick-action-card">
+              <div>
+                <div class="card-title" data-i18n="qaPacksTitle">कस्टम प्रश्न पैक आयात करें</div>
+                <p class="card-subtitle" data-i18n="qaPacksDesc"></p>
+              </div>
+              <div><button type="button" class="btn btn-sm" data-goto="data" data-i18n="navData"></button></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 style="font-size:1.25rem;margin-bottom:0.75rem;" data-i18n="recentHistoryTitle">हालिया टेस्ट इतिहास</h2>
+          <div id="homeHistoryContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PRACTICE & MOCK ENGINE ==================== -->
+    <section id="view-practice" class="view-section">
+      <!-- Setup Panel -->
+      <div id="practiceSetupPanel" class="stack-md">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="practiceTitle">मॉक टेस्ट एवं अभ्यास इंजन</h2>
+            <p class="section-desc" data-i18n="practiceDesc"></p>
+          </div>
+        </div>
+
+        <div class="card stack-md">
+          <div class="filter-panel">
+            <div class="field">
+              <label for="quizExamFilter" data-i18n="filterExam">परीक्षा श्रेणी</label>
+              <select id="quizExamFilter" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="quizSubjectFilter" data-i18n="filterSubject">विषय / प्रश्नपत्र</label>
+              <select id="quizSubjectFilter" class="select"></select>
+            </div>
+            <div class="field">
+              <label for="quizDiffFilter" data-i18n="filterDifficulty">कठिनाई स्तर</label>
+              <select id="quizDiffFilter" class="select">
+                <option value="ALL" data-i18n="filterAllDiff">सभी स्तर</option>
+                <option value="easy">Easy / सरल</option>
+                <option value="medium">Medium / मध्यम</option>
+                <option value="hard">Hard / कठिन</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quizModeSelect" data-i18n="filterMode">मोड</label>
+              <select id="quizModeSelect" class="select">
+                <option value="practice" data-i18n="modePractice">अभ्यास मोड</option>
+                <option value="exam" data-i18n="modeExam">परीक्षा सिमुलेशन</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quizNegSelect" data-i18n="filterNegMark">नकारात्मक अंकन</label>
+              <select id="quizNegSelect" class="select">
+                <option value="0" data-i18n="negNone">0</option>
+                <option value="0.25" data-i18n="negQuarter">-0.25</option>
+                <option value="0.33" data-i18n="negThird">-0.33</option>
+                <option value="0.5" data-i18n="negHalf">-0.50</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quizCountSelect" data-i18n="filterCount">प्रश्नों की संख्या</label>
+              <select id="quizCountSelect" class="select">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+            <div class="field" id="quizDurationWrap" style="opacity:0.55;">
+              <label for="quizDurationInput" data-i18n="filterDuration">टाइमर (मिनट)</label>
+              <input id="quizDurationInput" type="number" class="input" min="1" max="180" value="15" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <label class="row" style="cursor:pointer;padding:0.45rem 0;">
+                <input type="checkbox" id="quizShuffleChk" checked style="width:18px;height:18px;accent-color:var(--accent);" />
+                <span data-i18n="shuffleLabel">प्रश्नों का क्रम बदलें</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row-between" style="border-top:1px solid var(--border);padding-top:0.9rem;">
+            <span class="badge badge-info" id="quizMatchCount">0</span>
+            <button type="button" class="btn btn-primary btn-lg" id="quizStartBtn" data-i18n="startSessionBtn">सत्र प्रारंभ करें</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Quiz Panel (Two-Column Tablet Workspace) -->
+      <div id="practiceActivePanel" style="display:none;">
+        <div class="quiz-header-bar">
+          <div class="row">
+            <strong id="quizCounter">1 / 10</strong>
+            <span class="badge badge-accent" id="quizModeBadge"></span>
+          </div>
+          <div class="row">
+            <div class="timer-box" id="quizTimerBox" aria-live="off">
+              <span style="font-family:var(--font-sans);font-size:0.78rem;" id="quizTimerLabel"></span>
+              <span id="quizTimerValue">00:00</span>
+            </div>
+            <button type="button" class="btn btn-sm" id="quizSubmitBtn" data-i18n="submitTestBtn"></button>
+            <button type="button" class="btn btn-sm btn-ghost" id="quizExitBtn" data-i18n="exitSessionBtn"></button>
+          </div>
+        </div>
+
+        <div class="quiz-workspace">
+          <div class="question-card">
+            <div class="row-between">
+              <div class="row" id="quizQuestionTags"></div>
+              <button type="button" class="btn btn-sm" id="quizBookmarkBtn"></button>
+            </div>
+
+            <div class="question-text" id="quizQuestionText"></div>
+            <div class="options-list" id="quizOptionsList"></div>
+            <div class="explanation-box" id="quizExplanationBox" style="display:none;"></div>
+
+            <div class="row-between" style="border-top:1px solid var(--border);padding-top:0.85rem;">
+              <div class="row">
+                <button type="button" class="btn btn-sm" id="quizMarkBtn"></button>
+                <button type="button" class="btn btn-sm btn-ghost" id="quizClearBtn" data-i18n="clearChoice"></button>
+              </div>
+              <div class="row">
+                <button type="button" class="btn" id="quizPrevBtn" data-i18n="prevBtn"></button>
+                <button type="button" class="btn btn-primary" id="quizNextBtn" data-i18n="nextBtn"></button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="palette-panel" aria-label="Question Palette">
+            <div class="row-between">
+              <h3 style="font-size:1rem;" data-i18n="paletteTitle">प्रश्न पैलेट</h3>
+              <span style="font-size:0.78rem;font-weight:600;color:var(--ink-muted);" id="quizProgressText">0 / 0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="quizProgressFill" style="width:0%;"></div></div>
+
+            <div class="field">
+              <label for="quizSectionJump" data-i18n="jumpSubjectLabel">विषय पर जाएँ</label>
+              <select id="quizSectionJump" class="select"></select>
+            </div>
+
+            <div class="palette-grid" id="quizPaletteGrid"></div>
+
+            <div class="palette-legend">
+              <div class="legend-item"><span class="legend-swatch"></span><span data-i18n="legUnvisited"></span></div>
+              <div class="legend-item"><span class="legend-swatch answered"></span><span data-i18n="legAnswered"></span></div>
+              <div class="legend-item"><span class="legend-swatch marked"></span><span data-i18n="legMarked"></span></div>
+              <div class="legend-item"><span class="legend-swatch answered-marked"></span><span data-i18n="legAnsMarked"></span></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Result Panel -->
+      <div id="practiceResultPanel" style="display:none;" class="stack-lg">
+        <div class="card score-hero stack-md">
+          <div>
+            <h2 data-i18n="resultTitle" style="margin-bottom:0.35rem;"></h2>
+            <div class="score-big" id="resScoreBig">0 / 0</div>
+            <div class="row" id="resMetaTags" style="margin-top:0.6rem;"></div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-primary" id="resShareBtn" data-i18n="shareScoreBtn"></button>
+            <button type="button" class="btn" id="resDownloadBtn" data-i18n="downloadScoreBtn"></button>
+            <button type="button" class="btn" id="resRetakeWrongBtn" data-i18n="retakeWrongBtn"></button>
+            <button type="button" class="btn btn-ghost" id="resNewBtn" data-i18n="newSessionBtn"></button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="metric-card"><span class="metric-value" style="color:var(--ok);" id="resCorrect">0</span><span class="metric-label" data-i18n="correctLabel"></span></div>
+          <div class="metric-card"><span class="metric-value" style="color:var(--bad);" id="resWrong">0</span><span class="metric-label" data-i18n="wrongLabel"></span></div>
+          <div class="metric-card"><span class="metric-value" id="resSkipped">0</span><span class="metric-label" data-i18n="unattemptedLabel"></span></div>
+          <div class="metric-card"><span class="metric-value" style="color:var(--warn);" id="resPenalty">0</span><span class="metric-label" data-i18n="penaltyLabel"></span></div>
+        </div>
+
+        <div class="card stack-sm">
+          <h3 class="card-title" data-i18n="shareScoreBtn"></h3>
+          <canvas id="scorecardCanvas" class="scorecard-preview" width="1080" height="640"></canvas>
+        </div>
+
+        <div class="stack-md">
+          <h3 style="font-size:1.2rem;" data-i18n="reviewAnswersTitle"></h3>
+          <div id="resReviewList" class="stack-md"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: DAILY 10-Q DRILL ==================== -->
+    <section id="view-daily" class="view-section">
+      <div class="stack-md">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="dailyTitle"></h2>
+            <p class="section-desc" data-i18n="dailyDesc"></p>
+          </div>
+          <span class="badge badge-warn" id="dailyStatusBadge"></span>
+        </div>
+
+        <div class="card stack-md" style="max-width:740px;">
+          <div class="row-between">
+            <strong id="dailyDateSeed"></strong>
+            <span class="badge badge-accent" id="dailyStreakCount"></span>
+          </div>
+
+          <div class="field">
+            <label for="dailyExamFilter" data-i18n="dailyTargetFilter"></label>
+            <select id="dailyExamFilter" class="select"></select>
+          </div>
+
+          <div class="row">
+            <button type="button" class="btn btn-primary btn-lg" id="dailyStartBtn" data-i18n="dailyStartBtn"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MISTAKES & BOOKMARKS ==================== -->
+    <section id="view-revision" class="view-section">
+      <div class="stack-md">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="revisionTitle"></h2>
+            <p class="section-desc" data-i18n="revisionDesc"></p>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <div class="row">
+            <button type="button" class="chip active" id="revTabMistakes" data-i18n="tabMistakes"></button>
+            <button type="button" class="chip" id="revTabBookmarks" data-i18n="tabBookmarks"></button>
+          </div>
+          <div class="row">
+            <select id="revSubjectFilter" class="select" style="width:auto;min-width:200px;" aria-label="Filter revision subject"></select>
+            <button type="button" class="btn btn-primary" id="revDrillBtn" data-i18n="drillMistakesBtn"></button>
+          </div>
+        </div>
+
+        <div id="revListContainer" class="stack-md"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SHRI FORM-SETU ==================== -->
+    <section id="view-formsetu" class="view-section">
+      <div class="stack-md">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="formSetuTitle"></h2>
+            <p class="section-desc" data-i18n="formSetuDesc"></p>
+          </div>
+        </div>
+
+        <div class="privacy-banner" role="note">
+          <span aria-hidden="true">🔒</span>
+          <span data-i18n="privacyGuarantee"></span>
+        </div>
+
+        <div class="card stack-md">
+          <h3 class="card-title" data-i18n="presetHeading"></h3>
+          <div id="fsPresetGrid" class="preset-grid"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card stack-md">
+            <h3 class="card-title" data-i18n="uploadHeading"></h3>
+            <div class="dropzone" id="fsDropzone">
+              <input type="file" id="fsFileInput" accept="image/*" class="sr-only" />
+              <p style="font-weight:600;margin-bottom:0.35rem;" data-i18n="uploadHint"></p>
+              <button type="button" class="btn btn-primary" id="fsChooseBtn" data-i18n="chooseFileBtn"></button>
+            </div>
+
+            <h3 class="card-title" style="margin-top:0.4rem;" data-i18n="customSettingsHeading"></h3>
+            <div class="grid-2">
+              <div class="field">
+                <label for="fsWidth" data-i18n="widthLabel"></label>
+                <input id="fsWidth" type="number" class="input" min="40" max="2400" value="350" />
+              </div>
+              <div class="field">
+                <label for="fsHeight" data-i18n="heightLabel"></label>
+                <input id="fsHeight" type="number" class="input" min="40" max="2400" value="350" />
+              </div>
+              <div class="field">
+                <label for="fsMinKB" data-i18n="minKbLabel"></label>
+                <input id="fsMinKB" type="number" class="input" min="0" max="4999" value="20" />
+              </div>
+              <div class="field">
+                <label for="fsMaxKB" data-i18n="maxKbLabel"></label>
+                <input id="fsMaxKB" type="number" class="input" min="5" max="5000" value="300" />
+              </div>
+              <div class="field">
+                <label for="fsFormat" data-i18n="formatLabel"></label>
+                <select id="fsFormat" class="select">
+                  <option value="image/jpeg">JPEG (.jpg)</option>
+                  <option value="image/png">PNG (.png)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fsFitMode" data-i18n="fitModeLabel"></label>
+                <select id="fsFitMode" class="select">
+                  <option value="contain" data-i18n="fitContainWhite"></option>
+                  <option value="cover" data-i18n="fitCover"></option>
+                  <option value="stretch" data-i18n="fitStretch"></option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <button type="button" class="btn btn-primary" id="fsProcessBtn" data-i18n="processBtn"></button>
+              <button type="button" class="btn btn-secondary" id="fsDownloadBtn" disabled data-i18n="downloadResizedBtn"></button>
+            </div>
+          </div>
+
+          <div class="card stack-md">
+            <div class="row-between">
+              <strong data-i18n="beforeLabel"></strong>
+              <span class="badge" id="fsBeforeMeta">—</span>
+            </div>
+            <div class="preview-box" id="fsBeforePreview">
+              <span style="color:var(--ink-muted);font-size:0.9rem;" data-i18n="noImageYet"></span>
+            </div>
+
+            <div class="row-between">
+              <strong data-i18n="afterLabel"></strong>
+              <span class="badge badge-info" id="fsAfterMeta">—</span>
+            </div>
+            <div class="preview-box" id="fsAfterPreview">
+              <span style="color:var(--ink-muted);font-size:0.9rem;" data-i18n="noImageYet"></span>
+            </div>
+
+            <div>
+              <span class="badge" id="fsStatus" data-i18n="noImageYet"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: RADAR, SYLLABUS & NOTES ==================== -->
+    <section id="view-radar" class="view-section">
+      <div class="stack-md">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="radarTitle"></h2>
+            <p class="section-desc" data-i18n="radarDesc"></p>
+          </div>
+        </div>
+
+        <div class="subtab-bar">
+          <button type="button" class="chip active" id="radarTabCountdowns" data-i18n="tabCountdowns"></button>
+          <button type="button" class="chip" id="radarTabSyllabus" data-i18n="tabSyllabus"></button>
+          <button type="button" class="chip" id="radarTabNotes" data-i18n="tabNotes"></button>
+        </div>
+
+        <!-- Countdowns Panel -->
+        <div id="radarPanelCountdowns" class="stack-md">
+          <form id="cdAddForm" class="card stack-md">
+            <h3 class="card-title" data-i18n="addCountdownTitle"></h3>
+            <div class="grid-4">
+              <div class="field">
+                <label for="cdNameInput" data-i18n="examNameLabel"></label>
+                <input id="cdNameInput" type="text" class="input" required data-i18n-placeholder="examNamePlaceholder" />
+              </div>
+              <div class="field">
+                <label for="cdDateInput" data-i18n="examDateLabel"></label>
+                <input id="cdDateInput" type="date" class="input" required />
+              </div>
+              <div class="field">
+                <label for="cdTargetInput" data-i18n="targetScoreLabel"></label>
+                <input id="cdTargetInput" type="text" class="input" data-i18n-placeholder="targetScorePlaceholder" />
+              </div>
+              <div class="field">
+                <label for="cdNotesInput" data-i18n="examNotesLabel"></label>
+                <input id="cdNotesInput" type="text" class="input" />
+              </div>
+            </div>
+            <div><button type="submit" class="btn btn-primary" data-i18n="addExamBtn"></button></div>
+          </form>
+          <div id="countdownList" class="grid-3"></div>
+        </div>
+
+        <!-- Syllabus Panel -->
+        <div id="radarPanelSyllabus" style="display:none;" class="stack-md">
+          <div class="card stack-sm">
+            <div class="row-between">
+              <strong data-i18n="syllabusProgressLabel"></strong>
+              <span class="badge badge-accent" id="syllabusProgressText">0 / 0 (0%)</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="syllabusProgressFill" style="width:0%;"></div></div>
+          </div>
+
+          <form id="sylAddForm" class="card stack-md">
+            <h3 class="card-title" data-i18n="addSyllabusTitle"></h3>
+            <div class="grid-3">
+              <div class="field">
+                <label for="sylAddTitle" data-i18n="topicTitleLabel"></label>
+                <input id="sylAddTitle" type="text" class="input" required data-i18n-placeholder="topicPlaceholder" />
+              </div>
+              <div class="field">
+                <label for="sylAddExam" data-i18n="filterExam"></label>
+                <select id="sylAddExam" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="sylAddSubject" data-i18n="filterSubject"></label>
+                <select id="sylAddSubject" class="select"></select>
+              </div>
+            </div>
+            <div class="row-between">
+              <button type="submit" class="btn btn-primary" data-i18n="addTopicBtn"></button>
+              <select id="sylExamFilter" class="select" style="width:auto;min-width:220px;" aria-label="Filter syllabus by exam"></select>
+            </div>
+          </form>
+
+          <div id="syllabusList" class="stack-sm"></div>
+        </div>
+
+        <!-- Notes Vault Panel -->
+        <div id="radarPanelNotes" style="display:none;" class="stack-md">
+          <form id="noteForm" class="card stack-md">
+            <h3 class="card-title" data-i18n="addNoteTitle"></h3>
+            <div class="grid-3">
+              <div class="field">
+                <label for="noteTitleInput" data-i18n="noteTitleLabel"></label>
+                <input id="noteTitleInput" type="text" class="input" required data-i18n-placeholder="noteTitlePlaceholder" />
+              </div>
+              <div class="field">
+                <label for="noteExamInput" data-i18n="filterExam"></label>
+                <select id="noteExamInput" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="noteSubjectInput" data-i18n="filterSubject"></label>
+                <select id="noteSubjectInput" class="select"></select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="noteBodyInput" data-i18n="noteBodyLabel"></label>
+              <textarea id="noteBodyInput" class="textarea" required data-i18n-placeholder="noteBodyPlaceholder"></textarea>
+            </div>
+            <div class="row">
+              <button type="submit" class="btn btn-primary" id="noteSubmitBtn" data-i18n="addNoteBtn"></button>
+              <button type="button" class="btn btn-ghost" id="noteCancelEditBtn" style="display:none;" data-i18n="cancelBtn"></button>
+            </div>
+          </form>
+
+          <div class="row">
+            <input id="noteSearchInput" type="search" class="input" style="flex:1;min-width:200px;" data-i18n-placeholder="noteSearchPlaceholder" />
+            <select id="noteFilterExam" class="select" style="width:auto;min-width:220px;" aria-label="Filter notes by exam"></select>
+          </div>
+
+          <div id="notesList" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: PACKS & BACKUP ==================== -->
+    <section id="view-data" class="view-section">
+      <div class="stack-lg">
+        <div class="section-header">
+          <div>
+            <h2 data-i18n="dataTitle"></h2>
+            <p class="section-desc" data-i18n="dataDesc"></p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card stack-md">
+            <h3 class="card-title" data-i18n="importPackTitle"></h3>
+            <p class="card-subtitle" data-i18n="importPackDesc"></p>
+            <input type="file" id="packFileInput" accept=".json,application/json" class="sr-only" />
+            <div class="row">
+              <button type="button" class="btn btn-primary" id="uploadPackBtn" data-i18n="uploadPackBtn"></button>
+              <button type="button" class="btn" id="downloadSampleBtn" data-i18n="downloadSampleBtn"></button>
+            </div>
+          </div>
+
+          <div class="card stack-md">
+            <h3 class="card-title" data-i18n="backupTitle"></h3>
+            <p class="card-subtitle" data-i18n="backupDesc"></p>
+            <input type="file" id="backupFileInput" accept=".json,application/json" class="sr-only" />
+            <div class="row">
+              <button type="button" class="btn btn-secondary" id="exportBackupBtn" data-i18n="exportBackupBtn"></button>
+              <button type="button" class="btn" id="importBackupBtn" data-i18n="importBackupBtn"></button>
+              <button type="button" class="btn btn-danger btn-sm" id="clearHistoryBtn" data-i18n="clearHistoryBtn"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <h3 class="card-title" data-i18n="installedPacksTitle"></h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="packNameCol"></th>
+                  <th data-i18n="packExamCol"></th>
+                  <th data-i18n="packSubjectCol"></th>
+                  <th data-i18n="packCountCol"></th>
+                  <th data-i18n="packActionCol"></th>
+                </tr>
+              </thead>
+              <tbody id="packsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card stack-sm">
+          <h3 class="card-title" data-i18n="schemaPreviewTitle"></h3>
+          <pre id="sampleSchemaPreview" style="margin:0;padding:0.9rem;border-radius:var(--radius-sm);background:var(--bg-subtle);border:1px solid var(--border);overflow-x:auto;font-family:var(--font-mono);font-size:0.8rem;line-height:1.45;"></pre>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div style="font-weight:700;color:var(--ink);" data-i18n="footerAttribution">श्रीराधाकृष्णशरणम् इन्फॉर्मेटिक्स का एक उपक्रम</div>
+      <div class="footer-links">
+        <a href="https://github.com/Shriradhakrishnasharnam-Informatics/shri-pratispardha" target="_blank" rel="noopener noreferrer" data-i18n="footerSource">स्रोत कोड (GNU AGPLv3)</a>
+        <span aria-hidden="true">·</span>
+        <a href="./LICENSE" data-i18n="footerLicense">लाइसेंस (GNU AGPLv3)</a>
+        <span aria-hidden="true">·</span>
+        <a href="./NOTICE.md" data-i18n="footerNotice">ट्रेडमार्क एवं सूचना</a>
+      </div>
+      <div style="font-size:0.78rem;color:var(--ink-muted);" data-i18n="footerOfflineNote"></div>
+    </div>
+  </footer>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts (relative paths for GitHub Pages subpath compatibility) -->
+  <script src="./js/i18n.js"></script>
+  <script src="./js/questions.js"></script>
+  <script src="./js/db.js"></script>
+  <script src="./js/quiz.js"></script>
+  <script src="./js/formsetu.js"></script>
+  <script src="./js/tools.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

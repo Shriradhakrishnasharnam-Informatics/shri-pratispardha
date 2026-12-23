@@ -1,0 +1,21 @@
+{
+  "name": "Shri Pratispardha | श्री प्रतिस्पर्धा",
+  "short_name": "Pratispardha",
+  "description": "100% offline-first All-India competitive examination preparation & aspirant utility PWA in Hindi, English, and Sanskrit.",
+  "lang": "hi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF6F0",
+  "theme_color": "#B8360D",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
