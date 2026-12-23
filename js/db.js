@@ -8,7 +8,7 @@
 
 window.SRK_DB = (() => {
   const DB_NAME = 'SRK_Pratispardha_DB';
-  const DB_VERSION = 2;
+  const DB_VERSION = 3;
   let dbInstance = null;
 
   const STORES = [
@@ -22,6 +22,7 @@ window.SRK_DB = (() => {
     { name: 'syllabus', keyPath: 'id' },
     { name: 'savedResources', keyPath: 'id' },
     { name: 'customResources', keyPath: 'id' },
+    { name: 'sanskritBooks', keyPath: 'id' },
     { name: 'meta', keyPath: 'key' }
   ];
 
@@ -322,7 +323,7 @@ window.SRK_DB = (() => {
     return {
       app: 'Shri Pratispardha',
       dbName: DB_NAME,
-      schemaVersion: 2,
+      schemaVersion: 3,
       exportedAt: new Date().toISOString(),
       stores: {
         questions: await getAll('questions'),
@@ -335,6 +336,7 @@ window.SRK_DB = (() => {
         syllabus: await getAll('syllabus'),
         savedResources: await getAll('savedResources'),
         customResources: await getAll('customResources'),
+        sanskritBooks: await getAll('sanskritBooks'),
         meta: await getAll('meta')
       }
     };
@@ -344,7 +346,7 @@ window.SRK_DB = (() => {
     if (!backupObj || typeof backupObj !== 'object' || !backupObj.stores || typeof backupObj.stores !== 'object') {
       throw new Error('INVALID_BACKUP');
     }
-    const storeNames = ['questions', 'packs', 'history', 'bookmarks', 'mistakes', 'notes', 'countdowns', 'syllabus', 'savedResources', 'customResources', 'meta'];
+    const storeNames = ['questions', 'packs', 'history', 'bookmarks', 'mistakes', 'notes', 'countdowns', 'syllabus', 'savedResources', 'customResources', 'sanskritBooks', 'meta'];
     for (const name of storeNames) {
       if (Array.isArray(backupObj.stores[name])) {
         await clear(name);

@@ -720,16 +720,43 @@
           <div id="resPibGrid" class="grid-2"></div>
         </div>
 
-        <!-- Sub-panel: Sanskrit Sahitya Digital Library -->
+        <!-- Sub-panel: Sanskrit Sahitya Self-Hosted Local Library -->
         <div id="resPanel-sanskrit" style="display:none;" class="stack-md">
-          <div class="sanskrit-banner">
-            <div class="sanskrit-quote-row">
-              <div class="sanskrit-quote" data-i18n="sanskritQuote">वाक्यं रसात्मकं काव्यम्</div>
-              <div class="sanskrit-rule" aria-hidden="true"></div>
-              <a href="https://sanskritsahitya.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-i18n="sanskritOpenLibBtn">SanskritSahitya.com</a>
+          <div class="sanskrit-banner subhashitam-banner">
+            <div class="row-between">
+              <div class="row">
+                <span class="badge badge-accent" data-i18n="subLabel">सुभाषितम् · प्रति 60 सेकंड परिवर्तित</span>
+                <span class="badge" id="subhashitamCounter">1 / 32</span>
+              </div>
+              <div class="sub-controls" role="group" aria-label="Subhashitam controls">
+                <button type="button" class="icon-btn sub-ctrl-btn" id="subPrevBtn" data-i18n-title="subPrevTitle" aria-label="Previous Subhashitam">‹</button>
+                <button type="button" class="icon-btn sub-ctrl-btn" id="subPauseBtn" aria-pressed="false" data-i18n-title="subPauseTitle" aria-label="Pause rotation">⏸</button>
+                <button type="button" class="icon-btn sub-ctrl-btn" id="subNextBtn" data-i18n-title="subNextTitle" aria-label="Next Subhashitam">›</button>
+              </div>
             </div>
-            <h3 class="serif" style="font-size:1.15rem;" data-i18n="sanskritLibTitle"></h3>
-            <p class="card-subtitle" data-i18n="sanskritLibDesc"></p>
+
+            <div class="subhashitam-body" id="subhashitamBody" aria-live="polite">
+              <blockquote class="subhashitam-shloka serif" id="subhashitamShloka"></blockquote>
+              <div class="subhashitam-meaning">
+                <strong data-i18n="subMeaningLabel">हिन्दी अर्थ</strong>:
+                <span id="subhashitamHindi"></span>
+              </div>
+              <div class="subhashitam-source" id="subhashitamSource"></div>
+            </div>
+          </div>
+
+          <div class="card stack-sm">
+            <div class="row-between">
+              <div>
+                <h3 class="serif" style="font-size:1.14rem;" data-i18n="sanskritLibTitle"></h3>
+                <p class="card-subtitle" data-i18n="sanskritLibDesc"></p>
+              </div>
+              <div class="row">
+                <span class="badge badge-ok" id="sanskritLoadedBadge">0 / 64</span>
+                <input type="file" id="sanskritBulkFileInput" accept=".json,application/json" multiple class="sr-only" />
+                <button type="button" class="btn btn-primary btn-sm" id="sanskritBulkImportBtn" data-i18n="sanskritOpenLibBtn">संस्कृतसाहित्यम् JSON आयात करें</button>
+              </div>
+            </div>
             <div class="sanskrit-search-bar" style="margin-top:0.25rem;">
               <input id="sanskritSearchInput" type="search" class="input" data-i18n-placeholder="sanskritSearchPlaceholder" />
               <span class="badge badge-info" id="sanskritMatchCount">64</span>
@@ -816,6 +843,61 @@
           <button type="button" class="btn btn-ghost" id="customResCancelBtn" data-i18n="cancelBtn"></button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Upload Book JSON Modal -->
+  <div id="bookUploadModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookUploadTitle">
+    <div class="modal-dialog">
+      <div class="row-between">
+        <h3 id="bookUploadTitle" class="card-title" style="margin:0;"></h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="bookUploadCloseBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="badge badge-info" id="bookUploadSubtitle" style="align-self:flex-start;"></div>
+      <div class="privacy-banner" id="bookUploadExistingInfo" style="display:none;"></div>
+      <p style="font-size:0.9rem;color:var(--ink-secondary);line-height:1.6;" data-i18n="uploadBookHint"></p>
+      <input type="file" id="bookUploadFileInput" accept=".json,application/json" class="sr-only" />
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="bookUploadChooseBtn" data-i18n="uploadChooseFileBtn"></button>
+        <button type="button" class="btn" id="bookUploadSampleBtn" data-i18n="downloadSampleBookBtn"></button>
+        <button type="button" class="btn btn-ghost" id="bookUploadCancelBtn" data-i18n="cancelBtn"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Built-In Offline Devanagari Reader Overlay -->
+  <div id="bookReaderOverlay" class="reader-overlay" data-reader-mode="auto" role="dialog" aria-modal="true" aria-labelledby="readerBookTitle">
+    <div class="reader-topbar">
+      <div class="reader-title-group">
+        <h2 id="readerBookTitle" class="serif"></h2>
+        <span class="reader-meta" id="readerBookMeta"></span>
+      </div>
+      <div class="reader-controls">
+        <select id="readerChapterSelect" class="select reader-ctrl-sel" aria-label="Select section"></select>
+        <input id="readerSearchInput" type="search" class="input reader-ctrl-search" data-i18n-placeholder="readerSearchPlaceholder" />
+        <div class="reader-font-group" role="group" aria-label="Font size">
+          <button type="button" class="btn btn-sm" id="readerFontDecBtn" aria-label="Decrease font size">A−</button>
+          <span id="readerFontPctLabel" class="reader-font-label">105%</span>
+          <button type="button" class="btn btn-sm" id="readerFontIncBtn" aria-label="Increase font size">A+</button>
+        </div>
+        <select id="readerSpacingSelect" class="select reader-ctrl-sel" aria-label="Line spacing">
+          <option value="1.5" data-i18n="readerSpacingCompact">Compact</option>
+          <option value="1.85" data-i18n="readerSpacingNormal" selected>Comfortable</option>
+          <option value="2.25" data-i18n="readerSpacingWide">Wide</option>
+        </select>
+        <select id="readerModeSelect" class="select reader-ctrl-sel" aria-label="Reader theme mode">
+          <option value="auto" data-i18n="readerModeAuto">Auto</option>
+          <option value="light" data-i18n="readerModeLight">Light</option>
+          <option value="dark" data-i18n="readerModeDark">Dark</option>
+          <option value="grayscale" data-i18n="readerModeGray">Grayscale</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="readerReplaceBtn" data-i18n="readerReplaceBtn"></button>
+        <button type="button" class="btn btn-sm btn-danger" id="readerDeleteBtn" data-i18n="deleteBtn"></button>
+        <button type="button" class="btn btn-sm btn-primary" id="readerCloseBtn" data-i18n="closeBtn"></button>
+      </div>
+    </div>
+    <div class="reader-scroll">
+      <div id="readerContentArea" class="reader-content"></div>
     </div>
   </div>
 

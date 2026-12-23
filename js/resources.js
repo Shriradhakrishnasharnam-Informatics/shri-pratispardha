@@ -7,13 +7,33 @@
  */
 
 window.SRK_RESOURCES = (() => {
+  const READER_FONT_KEY = 'srk_reader_font_pct';
+  const READER_SPACE_KEY = 'srk_reader_spacing';
+  const READER_MODE_KEY = 'srk_reader_mode';
+  const SUBHASHITAM_INTERVAL_MS = 60000; // 1 minute
+
   let lang = 'hi';
   let activeSubTab = 'pib';
   let activeSanskritCat = 'ALL';
   let sanskritQuery = '';
   let savedSet = new Set();
   let customList = [];
+  let bookMap = new Map();
   let activeDrawerItem = null;
+
+  // Subhashitam rotator state
+  let subIndex = 0;
+  let subPaused = false;
+  let subTimer = null;
+
+  // Local upload / reader state
+  let uploadTargetBook = null;
+  let readerBookId = null;
+  let readerChapterIdx = -1; // -1 = all chapters
+  let readerSearch = '';
+  let readerFontPct = 105;
+  let readerSpacing = '1.85';
+  let readerMode = 'auto'; // 'auto' | 'light' | 'dark' | 'grayscale'
 
   const ICONS = {
     scroll: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg>',
@@ -60,12 +80,14 @@ window.SRK_RESOURCES = (() => {
   }
 
   async function refreshState() {
-    const [saved, custom] = await Promise.all([
+    const [saved, custom, books] = await Promise.all([
       window.SRK_DB.getAll('savedResources'),
-      window.SRK_DB.getAll('customResources')
+      window.SRK_DB.getAll('customResources'),
+      window.SRK_DB.getAll('sanskritBooks')
     ]);
     savedSet = new Set(saved.map((it) => it.id));
     customList = custom.sort((a, b) => new Date(b.addedAt || 0) - new Date(a.addedAt || 0));
+    bookMap = new Map(books.map((b) => [b.id, b]));
   }
 
   function lookupBuiltInById(id) {
@@ -75,7 +97,7 @@ window.SRK_RESOURCES = (() => {
     const portal = D.examPortals.find((x) => x.id === id);
     if (portal) return { id: portal.id, title: resolve(portal.title), url: portal.url, desc: resolve(portal.desc), cat: 'portal' };
     const sk = D.sanskritWorks.find((x) => x.id === id);
-    if (sk) return { id: sk.id, title: `${sk.title} — ${sk.author}`, url: sk.url, desc: resolve(sk.desc), cat: 'sanskrit' };
+    if (sk) return { id: sk.id, title: `${sk.title} — ${sk.author}`, isLocalBook: true, bookId: sk.id, desc: resolve(sk.desc), cat: 'sanskrit' };
     return null;
   }
 
@@ -96,6 +118,380 @@ window.SRK_RESOURCES = (() => {
     renderAll();
   }
 
+  // ==================== 1-MINUTE ROTATING SUBHASHITAM BANNER ====================
+  function renderSubhashitam(animate) {
+    const list = window.SRK_RESOURCES_DATA.subhashitams || [];
+    if (list.length === 0) return;
+    subIndex = ((subIndex % list.length) + list.length) % list.length;
+    const item = list[subIndex];
+
+    const bodyEl = document.getElementById('subhashitamBody');
+    const shlokaEl = document.getElementById('subhashitamShloka');
+    const hindiEl = document.getElementById('subhashitamHindi');
+    const srcEl = document.getElementById('subhashitamSource');
+    const countEl = document.getElementById('subhashitamCounter');
+    const pauseBtn = document.getElementById('subPauseBtn');
+
+    if (!shlokaEl || !hindiEl) return;
+
+    const applyContent = () => {
+      shlokaEl.textContent = item.shloka;
+      hindiEl.textContent = item.hindi;
+      if (srcEl) srcEl.textContent = item.source ? `— ${item.source}` : '';
+      if (countEl) countEl.textContent = `${subIndex + 1} / ${list.length}`;
+    };
+
+    if (animate && bodyEl) {
+      bodyEl.classList.add('is-fading');
+      setTimeout(() => {
+        applyContent();
+        bodyEl.classList.remove('is-fading');
+      }, 220);
+    } else {
+      applyContent();
+    }
+
+    if (pauseBtn) {
+      pauseBtn.textContent = subPaused ? '▶' : '⏸';
+      pauseBtn.setAttribute('aria-pressed', String(subPaused));
+      pauseBtn.setAttribute('title', subPaused ? t('subResumeTitle') : t('subPauseTitle'));
+      pauseBtn.setAttribute('aria-label', subPaused ? t('subResumeTitle') : t('subPauseTitle'));
+    }
+  }
+
+  function startSubhashitamTimer() {
+    if (subTimer) {
+      clearInterval(subTimer);
+      subTimer = null;
+    }
+    subTimer = setInterval(() => {
+      if (subPaused) return;
+      subIndex++;
+      renderSubhashitam(true);
+    }, SUBHASHITAM_INTERVAL_MS);
+  }
+
+  function stepSubhashitam(delta) {
+    subIndex += delta;
+    renderSubhashitam(true);
+    startSubhashitamTimer();
+  }
+
+  // ==================== LOCAL BOOK JSON NORMALIZER & IMPORTER ====================
+  function normalizeVerse(v, idx) {
+    if (typeof v === 'string') {
+      return { num: String(idx + 1), text: v.trim(), meaning: '', padachheda: '', commentary: '' };
+    }
+    if (!v || typeof v !== 'object') return null;
+    const text = v.shloka || v.text || v.verse || v.sanskrit || v.sa || v.content || v.body || '';
+    if (!String(text).trim()) return null;
+    return {
+      num: v.number !== undefined ? String(v.number) : (v.id !== undefined ? String(v.id) : String(idx + 1)),
+      text: String(text).trim(),
+      meaning: String(v.hindi || v.meaning || v.translation || v.hi || v.arth || v.en || '').trim(),
+      padachheda: String(v.padachheda || v.anvaya || '').trim(),
+      commentary: String(v.commentary || v.teeka || v.notes || '').trim()
+    };
+  }
+
+  function normalizeBookPayload(raw, fallbackWork) {
+    const baseTitle = (fallbackWork && fallbackWork.title) || (raw && (raw.title || raw.name)) || 'Sanskrit Grantha';
+    const baseAuthor = (fallbackWork && fallbackWork.author) || (raw && raw.author) || '';
+    const chapters = [];
+
+    if (Array.isArray(raw)) {
+      const verses = raw.map(normalizeVerse).filter(Boolean);
+      if (verses.length > 0) {
+        chapters.push({ title: '', verses });
+      }
+    } else if (raw && typeof raw === 'object') {
+      if (Array.isArray(raw.chapters) && raw.chapters.length > 0) {
+        raw.chapters.forEach((ch, cIdx) => {
+          const chTitle = ch.title || ch.name || `${t('readerChapterWord')} ${cIdx + 1}`;
+          const list = Array.isArray(ch.verses) ? ch.verses : (Array.isArray(ch.shlokas) ? ch.shlokas : (Array.isArray(ch.content) ? ch.content : []));
+          const verses = list.map(normalizeVerse).filter(Boolean);
+          if (verses.length > 0) {
+            chapters.push({ title: String(chTitle), verses });
+          } else if (typeof ch.text === 'string' && ch.text.trim()) {
+            chapters.push({ title: String(chTitle), verses: [{ num: '1', text: ch.text.trim(), meaning: String(ch.hindi || ch.meaning || '').trim(), padachheda: '', commentary: '' }] });
+          }
+        });
+      } else if (Array.isArray(raw.verses) || Array.isArray(raw.shlokas) || Array.isArray(raw.entries) || Array.isArray(raw.data)) {
+        const list = raw.verses || raw.shlokas || raw.entries || raw.data;
+        const verses = list.map(normalizeVerse).filter(Boolean);
+        if (verses.length > 0) {
+          chapters.push({ title: '', verses });
+        }
+      } else if (typeof raw.text === 'string' && raw.text.trim()) {
+        chapters.push({
+          title: '',
+          verses: [{ num: '1', text: raw.text.trim(), meaning: String(raw.hindi || raw.meaning || '').trim(), padachheda: '', commentary: '' }]
+        });
+      } else {
+        // Check nested object map: { "अध्याय 1": [ ... ] } or { "1": { "1": "..." } }
+        Object.keys(raw).forEach((k) => {
+          if (['id', 'bookId', 'title', 'name', 'author', 'cat', 'meta'].includes(k)) return;
+          const val = raw[k];
+          if (Array.isArray(val)) {
+            const verses = val.map(normalizeVerse).filter(Boolean);
+            if (verses.length > 0) chapters.push({ title: k, verses });
+          } else if (val && typeof val === 'object') {
+            const verses = Object.keys(val).map((vk, idx) => {
+              const vv = val[vk];
+              if (typeof vv === 'string') return { num: vk, text: vv, meaning: '', padachheda: '', commentary: '' };
+              return normalizeVerse(vv, idx);
+            }).filter(Boolean);
+            if (verses.length > 0) chapters.push({ title: k, verses });
+          }
+        });
+      }
+    }
+
+    const totalVerses = chapters.reduce((acc, ch) => acc + ch.verses.length, 0);
+    if (totalVerses === 0) {
+      throw new Error('EMPTY_BOOK_JSON');
+    }
+
+    return {
+      title: String(baseTitle),
+      author: String(baseAuthor),
+      chapters,
+      totalVerses,
+      uploadedAt: new Date().toISOString()
+    };
+  }
+
+  function matchCatalogWork(obj, filename) {
+    const works = window.SRK_RESOURCES_DATA.sanskritWorks;
+    if (obj && typeof obj === 'object') {
+      const id = obj.bookId || obj.id;
+      if (id) {
+        const byId = works.find((w) => w.id === id);
+        if (byId) return byId;
+      }
+      const titleStr = String(obj.title || obj.name || '').trim().toLowerCase();
+      if (titleStr) {
+        const byTitle = works.find((w) => w.title.toLowerCase() === titleStr || w.alias.toLowerCase().includes(titleStr));
+        if (byTitle) return byTitle;
+      }
+    }
+    if (filename) {
+      const clean = filename.replace(/\.json$/i, '').toLowerCase();
+      const byFile = works.find((w) =>
+        clean.includes(w.id.toLowerCase()) ||
+        clean.includes(w.title.toLowerCase()) ||
+        w.alias.toLowerCase().split(/\s+/).some((tok) => tok.length >= 5 && clean.includes(tok))
+      );
+      if (byFile) return byFile;
+    }
+    return null;
+  }
+
+  async function saveSingleBookJson(work, rawPayload) {
+    const normalized = normalizeBookPayload(rawPayload, work);
+    const rec = {
+      id: work.id,
+      ...normalized
+    };
+    await window.SRK_DB.put('sanskritBooks', rec);
+    bookMap.set(work.id, rec);
+    return rec;
+  }
+
+  async function handleBulkBookImport(parsed, filename) {
+    let imported = 0;
+    const works = window.SRK_RESOURCES_DATA.sanskritWorks;
+
+    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.books)) {
+      for (const entry of parsed.books) {
+        const match = matchCatalogWork(entry, '');
+        if (match) {
+          await saveSingleBookJson(match, entry);
+          imported++;
+        }
+      }
+      return imported;
+    }
+
+    // Check if it's an object keyed directly by bookId (e.g. { "sk-ep-09": { ... } })
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const idMatches = Object.keys(parsed).filter((k) => works.some((w) => w.id === k));
+      if (idMatches.length > 0) {
+        for (const k of idMatches) {
+          const match = works.find((w) => w.id === k);
+          await saveSingleBookJson(match, parsed[k]);
+          imported++;
+        }
+        return imported;
+      }
+    }
+
+    // Otherwise try matching a single book JSON to the catalog
+    const singleMatch = matchCatalogWork(parsed, filename);
+    if (singleMatch) {
+      await saveSingleBookJson(singleMatch, parsed);
+      return 1;
+    }
+
+    throw new Error('BOOK_NOT_MATCHED');
+  }
+
+  function downloadSampleBookJson(work) {
+    const sampleTitle = work ? work.title : 'रघुवंशम्';
+    const sampleAuthor = work ? work.author : 'कालिदासः';
+    const sampleId = work ? work.id : 'sk-ep-09';
+    const sample = {
+      bookId: sampleId,
+      title: sampleTitle,
+      author: sampleAuthor,
+      chapters: [
+        {
+          title: 'प्रथमः सर्गः (नमूना)',
+          verses: [
+            {
+              number: '1',
+              shloka: 'वागर्थाविव सम्पृक्तौ वागर्थप्रतिपत्तये।\nजगतः पितरौ वन्दे पार्वतीपरमेश्वरौ॥',
+              padachheda: 'वागर्थौ इव सम्पृक्तौ वागर्थ-प्रतिपत्तये जगतः पितरौ वन्दे पार्वती-परमेश्वरौ।',
+              hindi: 'शब्द और अर्थ की तरह सदा एक-दूसरे से जुड़े हुए जगत् के माता-पिता पार्वती और परमेश्वर (शिव) की मैं शब्द और अर्थ के सम्यक् ज्ञान की प्राप्ति के लिए वंदना करता हूँ।'
+            }
+          ]
+        }
+      ]
+    };
+    downloadJson(sample, `${sampleId}-sample.json`);
+  }
+
+  // ==================== UPLOAD PROMPT MODAL ====================
+  function openBookUploadModal(work) {
+    uploadTargetBook = work;
+    const modal = document.getElementById('bookUploadModal');
+    document.getElementById('bookUploadTitle').textContent = t('uploadBookModalTitle', { book: work.title });
+    document.getElementById('bookUploadSubtitle').textContent = `${work.title} — ${work.author}`;
+    const existing = bookMap.get(work.id);
+    const statusEl = document.getElementById('bookUploadExistingInfo');
+    if (existing) {
+      statusEl.style.display = 'block';
+      statusEl.textContent = t('bookAlreadyLoaded', { count: existing.totalVerses, chapters: existing.chapters.length });
+    } else {
+      statusEl.style.display = 'none';
+    }
+    modal.classList.add('open');
+  }
+
+  function closeBookUploadModal() {
+    uploadTargetBook = null;
+    document.getElementById('bookUploadModal').classList.remove('open');
+  }
+
+  // ==================== BUILT-IN OFFLINE DEVANAGARI READER ====================
+  function applyReaderPrefs() {
+    const content = document.getElementById('bookReaderOverlay');
+    const body = document.getElementById('readerContentArea');
+    const fontLabel = document.getElementById('readerFontPctLabel');
+    const spaceSel = document.getElementById('readerSpacingSelect');
+    const modeSel = document.getElementById('readerModeSelect');
+    if (!content || !body) return;
+
+    content.setAttribute('data-reader-mode', readerMode);
+    body.style.fontSize = `${readerFontPct}%`;
+    body.style.lineHeight = readerSpacing;
+    if (fontLabel) fontLabel.textContent = `${readerFontPct}%`;
+    if (spaceSel) spaceSel.value = readerSpacing;
+    if (modeSel) modeSel.value = readerMode;
+  }
+
+  function renderReaderContent() {
+    const book = bookMap.get(readerBookId);
+    const container = document.getElementById('readerContentArea');
+    const chapSel = document.getElementById('readerChapterSelect');
+    const metaEl = document.getElementById('readerBookMeta');
+    if (!book || !container) return;
+
+    document.getElementById('readerBookTitle').textContent = book.title;
+    if (metaEl) {
+      metaEl.textContent = `${book.author ? book.author + ' · ' : ''}${t('bookLoadedBadge', { count: book.totalVerses })}`;
+    }
+
+    if (chapSel) {
+      chapSel.innerHTML = '';
+      const allOpt = document.createElement('option');
+      allOpt.value = '-1';
+      allOpt.textContent = t('readerAllChapters');
+      chapSel.appendChild(allOpt);
+      book.chapters.forEach((ch, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = ch.title || `${t('readerChapterWord')} ${idx + 1}`;
+        chapSel.appendChild(opt);
+      });
+      chapSel.value = String(readerChapterIdx);
+      chapSel.style.display = book.chapters.length > 1 ? 'inline-block' : 'none';
+    }
+
+    const q = readerSearch.trim().toLowerCase();
+    container.innerHTML = '';
+    let shown = 0;
+
+    book.chapters.forEach((ch, idx) => {
+      if (readerChapterIdx >= 0 && idx !== readerChapterIdx) return;
+      const matchedVerses = ch.verses.filter((v) => {
+        if (!q) return true;
+        return [v.num, v.text, v.meaning, v.padachheda, v.commentary].join(' ').toLowerCase().includes(q);
+      });
+      if (matchedVerses.length === 0) return;
+
+      if (ch.title) {
+        const h = document.createElement('h3');
+        h.className = 'reader-chapter-title serif';
+        h.textContent = ch.title;
+        container.appendChild(h);
+      }
+
+      matchedVerses.forEach((v) => {
+        shown++;
+        const card = document.createElement('div');
+        card.className = 'reader-verse';
+        card.innerHTML = `
+          <div class="reader-verse-num">${esc(v.num)}</div>
+          <div class="reader-verse-body">
+            <div class="reader-shloka serif">${esc(v.text)}</div>
+            ${v.padachheda ? `<div class="reader-padachheda"><strong>${esc(t('readerPadachheda'))}:</strong> ${esc(v.padachheda)}</div>` : ''}
+            ${v.meaning ? `<div class="reader-meaning"><strong>${esc(t('readerMeaning'))}:</strong> ${esc(v.meaning)}</div>` : ''}
+            ${v.commentary ? `<div class="reader-commentary">${esc(v.commentary)}</div>` : ''}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    });
+
+    if (shown === 0) {
+      container.innerHTML = `<div class="empty-state"><h3>${esc(t('sanskritNoMatch'))}</h3></div>`;
+    }
+  }
+
+  function openBookReader(workId) {
+    const book = bookMap.get(workId);
+    if (!book) {
+      const work = window.SRK_RESOURCES_DATA.sanskritWorks.find((w) => w.id === workId);
+      if (work) openBookUploadModal(work);
+      return;
+    }
+    readerBookId = workId;
+    readerChapterIdx = -1;
+    readerSearch = '';
+    const searchEl = document.getElementById('readerSearchInput');
+    if (searchEl) searchEl.value = '';
+    applyReaderPrefs();
+    renderReaderContent();
+    document.getElementById('bookReaderOverlay').classList.add('open');
+  }
+
+  function closeBookReader() {
+    document.getElementById('bookReaderOverlay').classList.remove('open');
+    readerBookId = null;
+  }
+
+  // ==================== PIB DRAWER ====================
   function openQuickNoteDrawer(item) {
     activeDrawerItem = item;
     const drawer = document.getElementById('pibNoteDrawer');
@@ -117,6 +513,7 @@ window.SRK_RESOURCES = (() => {
     activeDrawerItem = null;
   }
 
+  // ==================== SECTION RENDERERS ====================
   function renderPibSection() {
     const container = document.getElementById('resPibGrid');
     if (!container) return;
@@ -183,6 +580,7 @@ window.SRK_RESOURCES = (() => {
   function renderSanskritDirectory() {
     const container = document.getElementById('sanskritDirectoryContainer');
     const countEl = document.getElementById('sanskritMatchCount');
+    const loadedBadge = document.getElementById('sanskritLoadedBadge');
     if (!container) return;
 
     const D = window.SRK_RESOURCES_DATA;
@@ -191,20 +589,12 @@ window.SRK_RESOURCES = (() => {
     const filtered = D.sanskritWorks.filter((w) => {
       if (activeSanskritCat !== 'ALL' && w.cat !== activeSanskritCat) return false;
       if (!q) return true;
-      const hay = [
-        w.title,
-        w.author,
-        w.alias,
-        w.desc.en,
-        w.desc.hi,
-        w.desc.sa
-      ].join(' ').toLowerCase();
+      const hay = [w.title, w.author, w.alias, w.desc.en, w.desc.hi, w.desc.sa].join(' ').toLowerCase();
       return hay.includes(q);
     });
 
-    if (countEl) {
-      countEl.textContent = t('sanskritCountLabel', { count: filtered.length });
-    }
+    if (countEl) countEl.textContent = t('sanskritCountLabel', { count: filtered.length });
+    if (loadedBadge) loadedBadge.textContent = t('sanskritLoadedCount', { count: bookMap.size, total: D.sanskritWorks.length });
 
     container.innerHTML = '';
     if (filtered.length === 0) {
@@ -238,11 +628,18 @@ window.SRK_RESOURCES = (() => {
 
       works.forEach((w) => {
         const isSaved = savedSet.has(w.id);
+        const loadedBook = bookMap.get(w.id);
+        const isLoaded = Boolean(loadedBook);
+
         const card = document.createElement('article');
-        card.className = 'sanskrit-card';
+        card.className = `sanskrit-card${isLoaded ? ' is-loaded' : ''}`;
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `${w.title} — ${isLoaded ? t('readOfflineBtn') : t('uploadJsonBtn')}`);
+
         card.innerHTML = `
           <div class="sanskrit-card-top">
-            <a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer" class="sanskrit-card-title serif">${esc(w.title)}</a>
+            <span class="sanskrit-card-title serif">${esc(w.title)}</span>
             <div class="sanskrit-card-author">
               <span>${esc(w.author)}</span>
               <span class="sanskrit-emblem" aria-hidden="true">${iconSvg}</span>
@@ -250,13 +647,44 @@ window.SRK_RESOURCES = (() => {
           </div>
           <p class="sanskrit-card-desc">${esc(resolve(w.desc))}</p>
           <div class="sanskrit-card-actions">
-            <a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer" class="sanskrit-link">↗ SanskritSahitya.com</a>
-            <button type="button" class="btn btn-sm btn-ghost sk-save-btn" aria-label="${esc(t('saveResourceBtn'))}">
-              ${isSaved ? `★ ${esc(t('savedResourceBtn'))}` : `☆ ${esc(t('saveResourceBtn'))}`}
-            </button>
+            <span class="badge ${isLoaded ? 'badge-ok' : 'badge-warn'}">
+              ${isLoaded ? `✓ ${esc(t('bookLoadedBadge', { count: loadedBook.totalVerses }))}` : `↑ ${esc(t('uploadJsonBadge'))}`}
+            </span>
+            <div class="row" style="gap:0.3rem;">
+              <button type="button" class="btn btn-sm ${isLoaded ? 'btn-primary' : ''} sk-open-btn">
+                ${isLoaded ? esc(t('readOfflineBtn')) : esc(t('uploadJsonBtn'))}
+              </button>
+              <button type="button" class="btn btn-sm btn-ghost sk-save-btn" aria-label="${esc(t('saveResourceBtn'))}">
+                ${isSaved ? '★' : '☆'}
+              </button>
+            </div>
           </div>
         `;
-        card.querySelector('.sk-save-btn').addEventListener('click', () => toggleSaveResource(w.id, { cat: 'sanskrit' }));
+
+        const handleOpen = () => {
+          if (isLoaded) openBookReader(w.id);
+          else openBookUploadModal(w);
+        };
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.sk-save-btn')) return;
+          handleOpen();
+        });
+        card.addEventListener('keydown', (e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button')) {
+            e.preventDefault();
+            handleOpen();
+          }
+        });
+        card.querySelector('.sk-open-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          handleOpen();
+        });
+        card.querySelector('.sk-save-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleSaveResource(w.id, { cat: 'sanskrit' });
+        });
+
         grid.appendChild(card);
       });
 
@@ -319,21 +747,27 @@ window.SRK_RESOURCES = (() => {
     combined.forEach((item) => {
       const card = document.createElement('article');
       card.className = 'card stack-sm';
-      const safeHref = isSafeUrl(item.url) ? item.url : '#';
+      const actionHtml = item.isLocalBook
+        ? `<button type="button" class="btn btn-sm btn-primary rs-open-local-btn">${bookMap.has(item.bookId) ? esc(t('readOfflineBtn')) : esc(t('uploadJsonBtn'))}</button>`
+        : `<a href="${esc(isSafeUrl(item.url) ? item.url : '#')}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">↗ ${esc(t('openSourceBtn'))}</a>`;
+
       card.innerHTML = `
         <div class="row-between">
           <div class="row">
             <span class="badge badge-info">${esc(catLabel(item.cat))}</span>
             ${item.isCustom ? `<span class="badge badge-accent">${esc(t('customBadge'))}</span>` : ''}
+            ${item.isLocalBook ? `<span class="badge ${bookMap.has(item.bookId) ? 'badge-ok' : 'badge-warn'}">${bookMap.has(item.bookId) ? esc(t('bookLoadedBadge', { count: bookMap.get(item.bookId).totalVerses })) : esc(t('uploadJsonBadge'))}</span>` : ''}
           </div>
           <button type="button" class="btn btn-sm btn-danger rs-del-btn">${esc(t('deleteBtn'))}</button>
         </div>
         <h3 class="res-card-title" style="font-size:1.02rem;">${esc(item.title)}</h3>
         ${item.desc ? `<p class="res-card-desc">${esc(item.desc)}</p>` : ''}
-        <div class="row" style="margin-top:auto;">
-          <a href="${esc(safeHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">↗ ${esc(t('openSourceBtn'))}</a>
-        </div>
+        <div class="row" style="margin-top:auto;">${actionHtml}</div>
       `;
+      const localBtn = card.querySelector('.rs-open-local-btn');
+      if (localBtn) {
+        localBtn.addEventListener('click', () => openBookReader(item.bookId));
+      }
       card.querySelector('.rs-del-btn').addEventListener('click', async () => {
         if (item.isCustom) {
           await window.SRK_DB.remove('customResources', item.id);
@@ -384,24 +818,42 @@ window.SRK_RESOURCES = (() => {
   async function renderAll() {
     await refreshState();
     renderPibSection();
+    renderSubhashitam(false);
     renderSanskritChips();
     renderSanskritDirectory();
     renderPortalsSection();
     renderSavedSection();
     const savedBadge = document.getElementById('resSavedCountBadge');
-    if (savedBadge) {
-      savedBadge.textContent = String(savedSet.size + customList.length);
-    }
+    if (savedBadge) savedBadge.textContent = String(savedSet.size + customList.length);
   }
 
   function init(initialLang) {
     lang = initialLang;
+    try {
+      const savedFont = Number(localStorage.getItem(READER_FONT_KEY));
+      if (savedFont >= 80 && savedFont <= 180) readerFontPct = savedFont;
+      const savedSpace = localStorage.getItem(READER_SPACE_KEY);
+      if (['1.5', '1.85', '2.25'].includes(savedSpace)) readerSpacing = savedSpace;
+      const savedMode = localStorage.getItem(READER_MODE_KEY);
+      if (['auto', 'light', 'dark', 'grayscale'].includes(savedMode)) readerMode = savedMode;
+    } catch (_) {}
 
     ['pib', 'sanskrit', 'portals', 'saved'].forEach((k) => {
       const btn = document.getElementById(`resTabBtn-${k}`);
       if (btn) btn.addEventListener('click', () => switchSubTab(k));
     });
 
+    // Subhashitam controls (1-minute auto rotation)
+    document.getElementById('subPrevBtn').addEventListener('click', () => stepSubhashitam(-1));
+    document.getElementById('subNextBtn').addEventListener('click', () => stepSubhashitam(1));
+    document.getElementById('subPauseBtn').addEventListener('click', () => {
+      subPaused = !subPaused;
+      renderSubhashitam(false);
+    });
+    renderSubhashitam(false);
+    startSubhashitamTimer();
+
+    // Sanskrit library live search
     const skSearch = document.getElementById('sanskritSearchInput');
     if (skSearch) {
       skSearch.addEventListener('input', (e) => {
@@ -409,6 +861,104 @@ window.SRK_RESOURCES = (() => {
         renderSanskritDirectory();
       });
     }
+
+    // Bulk Sanskrit Sahitya JSON Importer
+    const bulkInput = document.getElementById('sanskritBulkFileInput');
+    document.getElementById('sanskritBulkImportBtn').addEventListener('click', () => bulkInput.click());
+    bulkInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (files.length === 0) return;
+      let totalImported = 0;
+      let failed = 0;
+      for (const file of files) {
+        try {
+          const parsed = JSON.parse(await file.text());
+          const count = await handleBulkBookImport(parsed, file.name);
+          totalImported += count;
+        } catch (err) {
+          console.error(err);
+          failed++;
+        }
+      }
+      if (totalImported > 0) {
+        window.SRK_APP.toast(t('bulkImportSuccess', { count: totalImported }), 'ok');
+        await renderAll();
+      } else if (failed > 0) {
+        window.SRK_APP.toast(t('bookImportError'), 'bad');
+      }
+    });
+
+    // Single Book Upload Modal
+    const singleInput = document.getElementById('bookUploadFileInput');
+    document.getElementById('bookUploadChooseBtn').addEventListener('click', () => singleInput.click());
+    document.getElementById('bookUploadSampleBtn').addEventListener('click', () => downloadSampleBookJson(uploadTargetBook));
+    document.getElementById('bookUploadCloseBtn').addEventListener('click', closeBookUploadModal);
+    document.getElementById('bookUploadCancelBtn').addEventListener('click', closeBookUploadModal);
+    document.getElementById('bookUploadModal').addEventListener('click', (e) => {
+      if (e.target.id === 'bookUploadModal') closeBookUploadModal();
+    });
+    singleInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file || !uploadTargetBook) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const saved = await saveSingleBookJson(uploadTargetBook, parsed);
+        const bookId = uploadTargetBook.id;
+        closeBookUploadModal();
+        window.SRK_APP.toast(t('bookUploadSuccess', { title: saved.title, count: saved.totalVerses }), 'ok');
+        await renderAll();
+        openBookReader(bookId);
+      } catch (err) {
+        console.error(err);
+        window.SRK_APP.toast(t('bookImportError'), 'bad');
+      }
+    });
+
+    // Built-in Offline Reader Controls
+    document.getElementById('readerCloseBtn').addEventListener('click', closeBookReader);
+    document.getElementById('readerFontDecBtn').addEventListener('click', () => {
+      readerFontPct = Math.max(80, readerFontPct - 10);
+      try { localStorage.setItem(READER_FONT_KEY, String(readerFontPct)); } catch (_) {}
+      applyReaderPrefs();
+    });
+    document.getElementById('readerFontIncBtn').addEventListener('click', () => {
+      readerFontPct = Math.min(180, readerFontPct + 10);
+      try { localStorage.setItem(READER_FONT_KEY, String(readerFontPct)); } catch (_) {}
+      applyReaderPrefs();
+    });
+    document.getElementById('readerSpacingSelect').addEventListener('change', (e) => {
+      readerSpacing = e.target.value;
+      try { localStorage.setItem(READER_SPACE_KEY, readerSpacing); } catch (_) {}
+      applyReaderPrefs();
+    });
+    document.getElementById('readerModeSelect').addEventListener('change', (e) => {
+      readerMode = e.target.value;
+      try { localStorage.setItem(READER_MODE_KEY, readerMode); } catch (_) {}
+      applyReaderPrefs();
+    });
+    document.getElementById('readerChapterSelect').addEventListener('change', (e) => {
+      readerChapterIdx = Number(e.target.value);
+      renderReaderContent();
+    });
+    document.getElementById('readerSearchInput').addEventListener('input', (e) => {
+      readerSearch = e.target.value;
+      renderReaderContent();
+    });
+    document.getElementById('readerReplaceBtn').addEventListener('click', () => {
+      const work = window.SRK_RESOURCES_DATA.sanskritWorks.find((w) => w.id === readerBookId);
+      closeBookReader();
+      if (work) openBookUploadModal(work);
+    });
+    document.getElementById('readerDeleteBtn').addEventListener('click', async () => {
+      if (!readerBookId || !window.confirm(t('readerDeleteConfirm'))) return;
+      await window.SRK_DB.remove('sanskritBooks', readerBookId);
+      bookMap.delete(readerBookId);
+      closeBookReader();
+      window.SRK_APP.toast(t('toastDeleted'));
+      await renderAll();
+    });
 
     // PIB Quick Study Notes drawer
     document.getElementById('pibDrawerCloseBtn').addEventListener('click', closeQuickNoteDrawer);
@@ -528,7 +1078,8 @@ window.SRK_RESOURCES = (() => {
   function setLanguage(newLang) {
     lang = newLang;
     renderAll();
+    if (readerBookId) renderReaderContent();
   }
 
-  return { init, setLanguage, renderAll, switchSubTab };
+  return { init, setLanguage, renderAll, switchSubTab, stepSubhashitam };
 })();

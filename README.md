@@ -28,8 +28,10 @@ Every UI label, tab, exam/subject filter, timer, tooltip, date, weekday, toast, 
 
 2. **Curated Aspirants’ Resources Hub (`संसाधन केन्द्रम्`)**
    - **Official Government & Current Affairs Hub (PIB India):** Direct high-trust access to [PIB All Press Releases](https://www.pib.gov.in/allRel.aspx?reg=3&lang=1) and [PIB Official E-Booklets](https://www.pib.gov.in/ViewAllEbooklet.aspx?reg=3&lang=1), complete with bookmarking and an offline **Quick Study Notes / PIB Bookmark Drawer** saved directly to IndexedDB.
-   - **Classical Sanskrit Sahitya Digital Library Directory (`वाक्यं रसात्मकं काव्यम्`):** Elegant 2-column scholarly directory linking to [SanskritSahitya.com](https://sanskritsahitya.com/), covering **64 works across 8 canonical divisions** — इतिहासौ महाकाव्यानि च, खण्डकाव्यानि, कथा-चम्पू-गद्य-प्रभृतीनि, नाटकानि, सङ्ग्रहाः, पुराणानि, लक्षणग्रन्थाः, and साधनानि (छन्दोऽनुक्रमः, छन्दोऽन्वेषणम्, प्रयोगान्वेषणम्) — with instant Devanagari + English/IAST live search and category filter pills.
-   - **Official Exam Portals & Syllabi:** Direct links to UPSC, NTA UGC-NET, BPSC, UPPSC, SSC, NCERT Free Textbooks, SWAYAM, and Sanskrit Sahitya.
+   - **100% Self-Hosted Classical Sanskrit Library (`संस्कृतसाहित्यम्`):** Complete offline catalog of **64 canonical works across 8 divisions** — इतिहासौ महाकाव्यानि च, खण्डकाव्यानि, कथा-चम्पू-गद्य-प्रभृतीनि, नाटकानि, सङ्ग्रहाः, पुराणानि, लक्षणग्रन्थाः, and साधनानि — featuring:
+     * **1-Minute Rotating Subhashitam Banner (`सुभाषितम्`):** 32 bundled public-domain classical Sanskrit Subhashitams with accurate Hindi meanings (`हिन्दी अर्थ`), smooth fade transitions, and Previous / Pause / Next controls.
+     * **Local JSON Book Uploads & Built-In Offline Devanagari Reader:** Tap any book card to upload your own `.json` file into IndexedDB (`sanskritBooks`), or use the bulk **Import Sanskrit Sahitya JSON** button. Uploaded texts open directly inside the built-in offline reader with font-size (`A−` / `A+`), line-spacing, Light / Dark / Grayscale modes, section jump, and verse search.
+   - **Official Exam Portals & Syllabi:** Direct links to UPSC, NTA UGC-NET, BPSC, UPPSC, SSC, NCERT Free Textbooks, and SWAYAM.
    - **Expandable Aspirants’ Vault (`My Saved Resources`):** Bookmark built-in resources or tap **`+ Add Custom Study Resource`** to store personal PDFs, syllabus URLs, and study links offline with `.json` Export/Import.
 
 3. **Universal Multi-Exam & Multi-Subject Mock Engine**
@@ -44,9 +46,9 @@ Every UI label, tab, exam/subject filter, timer, tooltip, date, weekday, toast, 
    Live days-remaining cards, persistent trilingual topic checkboxes, and a searchable offline mnemonics/formulas vault.
 
 6. **Shri Sarvam Embedded Sync & Full Backup**
-   - Strictly relative paths (`./`) for GitHub Pages subpath compatibility and versioned Service Worker (`shri-pratispardha-v2.0.0`).
+   - Strictly relative paths (`./`) for GitHub Pages subpath compatibility and versioned Service Worker (`shri-pratispardha-v3.0.0`).
    - Supports `postMessage` language/theme sync when embedded inside **Shri Sarvam** (`#miniapp-stage`).
-   - 1-tap **Export / Import Full JSON Backup** covering all IndexedDB stores (`questions`, `packs`, `history`, `bookmarks`, `mistakes`, `notes`, `countdowns`, `syllabus`, `savedResources`, `customResources`, `meta`).
+   - 1-tap **Export / Import Full JSON Backup** covering all IndexedDB stores (`questions`, `packs`, `history`, `bookmarks`, `mistakes`, `notes`, `countdowns`, `syllabus`, `savedResources`, `customResources`, `sanskritBooks`, `meta`).
 
 ---
 

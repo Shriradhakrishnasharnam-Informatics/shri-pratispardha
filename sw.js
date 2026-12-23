@@ -6,7 +6,7 @@
  * See LICENSE for full AGPLv3 terms and NOTICE for trademark & commercial licensing.
  */
 
-const CACHE_NAME = 'shri-pratispardha-v2.0.0';
+const CACHE_NAME = 'shri-pratispardha-v3.0.0';
 const STATIC_ASSETS = [
   './',
   './index.html',
