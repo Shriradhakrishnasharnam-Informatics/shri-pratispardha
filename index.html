@@ -50,6 +50,11 @@
           <button type="button" class="lang-btn" data-lang="sa" aria-pressed="false">संस्कृतम्</button>
         </div>
 
+        <button type="button" class="icon-btn" id="topExamProfileBtn" aria-label="My Exam Profile">
+          <span aria-hidden="true">🎯</span>
+          <span id="topExamProfileLabel">UPSC CSE</span>
+        </button>
+
         <button type="button" class="icon-btn" id="themeToggleBtn" data-i18n-title="themeTooltip" aria-label="Toggle theme">
           <span id="themeToggleIcon" aria-hidden="true">☾</span>
           <span id="themeToggleLabel" data-i18n="themeToDark">गहरा</span>
@@ -67,6 +72,7 @@
         <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="resources" data-i18n="navResources">संसाधन केंद्र</button>
         <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="radar" data-i18n="navRadar">राडार एवं नोट्स</button>
         <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="data" data-i18n="navData">पैक एवं बैकअप</button>
+        <button type="button" role="tab" aria-selected="false" class="nav-tab" data-tab="settings" data-i18n="navSettings">⚙ सेटिंग्स</button>
       </div>
     </nav>
   </header>
@@ -711,13 +717,10 @@
           <button type="button" class="chip" id="resTabBtn-saved"><span data-i18n="resTabSaved">मेरे सहेजे गए संसाधन</span> (<span id="resSavedCountBadge">0</span>)</button>
         </div>
 
-        <!-- Sub-panel: PIB & Current Affairs -->
+        <!-- Sub-panel: Native In-App PIB Intelligence & AI Exam Digest Hub -->
         <div id="resPanel-pib" class="stack-md">
-          <div>
-            <h3 style="font-size:1.2rem;margin-bottom:0.2rem;" data-i18n="pibHeading"></h3>
-            <p class="card-subtitle" data-i18n="pibSub"></p>
-          </div>
-          <div id="resPibGrid" class="grid-2"></div>
+          <div id="pibHubControls"></div>
+          <div id="pibHubBody"></div>
         </div>
 
         <!-- Sub-panel: Sanskrit Sahitya Self-Hosted Local Library -->
@@ -754,7 +757,7 @@
               <div class="row">
                 <span class="badge badge-ok" id="sanskritLoadedBadge">0 / 64</span>
                 <input type="file" id="sanskritBulkFileInput" accept=".json,application/json" multiple class="sr-only" />
-                <button type="button" class="btn btn-primary btn-sm" id="sanskritBulkImportBtn" data-i18n="sanskritOpenLibBtn">संस्कृतसाहित्यम् JSON आयात करें</button>
+                <button type="button" class="btn btn-sm" id="sanskritOpenSettingsMgrBtn" data-i18n="manageBooksInSettings">⚙ पुस्तक JSON प्रबंधक (सेटिंग्स)</button>
               </div>
             </div>
             <div class="sanskrit-search-bar" style="margin-top:0.25rem;">
@@ -787,6 +790,83 @@
             </div>
           </div>
           <div id="resSavedGrid" class="grid-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: SETTINGS & MANAGERS ==================== -->
+    <section id="view-settings" class="view-section">
+      <div class="stack-lg">
+        <div class="section-header">
+          <div>
+            <h2 data-cfg-i18n="settingsTitle">सेटिंग्स एवं प्रबंधक</h2>
+            <p class="section-desc" data-cfg-i18n="settingsDesc"></p>
+          </div>
+        </div>
+
+        <!-- Card 1: My Exam Profile -->
+        <div id="cfgExamProfileCard" class="card stack-md">
+          <div>
+            <h3 class="card-title" style="margin:0;" data-cfg-i18n="profileTitle">मेरा परीक्षा प्रोफ़ाइल</h3>
+            <p class="card-subtitle" style="margin-top:0.25rem;" data-cfg-i18n="profileDesc"></p>
+          </div>
+          <div id="cfgExamProfileGrid" class="profile-grid"></div>
+        </div>
+
+        <!-- Card 2: Book Content JSON Manager -->
+        <div id="cfgBookJsonCard" class="card stack-md">
+          <div>
+            <h3 class="card-title" style="margin:0;" data-cfg-i18n="bookMgrTitle">पुस्तक JSON अपलोड प्रबंधक</h3>
+            <p class="card-subtitle" style="margin-top:0.25rem;" data-cfg-i18n="bookMgrDesc"></p>
+          </div>
+
+          <div class="grid-2" style="align-items:end;">
+            <div class="field">
+              <label for="cfgBookTargetSelect" data-cfg-i18n="bookTargetLabel">लक्षित पुस्तक</label>
+              <select id="cfgBookTargetSelect" class="select"></select>
+            </div>
+            <div class="row">
+              <input type="file" id="cfgBookJsonInput" accept=".json,application/json" class="sr-only" />
+              <button type="button" class="btn btn-primary" id="cfgBookJsonUploadBtn" data-cfg-i18n="bookUploadBtn"></button>
+              <button type="button" class="btn" id="cfgBookSampleBtn" data-cfg-i18n="bookSampleBtn"></button>
+            </div>
+          </div>
+
+          <div id="cfgBookImportStatus" class="status-banner" style="display:none;"></div>
+
+          <div>
+            <h4 style="margin:0 0 0.5rem;font-size:0.98rem;" data-cfg-i18n="bookLoadedHeading"></h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-cfg-i18n="bookColTitle"></th>
+                    <th data-cfg-i18n="bookColVerses"></th>
+                    <th data-cfg-i18n="bookColChapters"></th>
+                    <th data-cfg-i18n="bookColAction"></th>
+                  </tr>
+                </thead>
+                <tbody id="cfgBooksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <details class="ai-guide-details">
+            <summary data-cfg-i18n="bookPreviewTitle"></summary>
+            <pre id="cfgBookSamplePreview" class="schema-pre"></pre>
+          </details>
+        </div>
+
+        <!-- Card 3: AI Assistant & API Settings (OnlyOffice-style) -->
+        <div id="cfgAiSettingsCard" class="card stack-md">
+          <div>
+            <h3 class="card-title" style="margin:0;" data-cfg-i18n="aiTitle">AI सहायक एवं API सेटिंग्स</h3>
+            <p class="card-subtitle" style="margin-top:0.25rem;" data-cfg-i18n="aiDesc"></p>
+          </div>
+          <div class="ai-manager-grid">
+            <div id="cfgAiProviderList" class="ai-provider-list"></div>
+            <div id="cfgAiProviderEditor" class="ai-provider-editor stack-md"></div>
+          </div>
         </div>
       </div>
     </section>
@@ -924,6 +1004,9 @@
   <script src="./js/questions.js"></script>
   <script src="./js/resources-data.js"></script>
   <script src="./js/db.js"></script>
+  <script src="./js/ai-client.js"></script>
+  <script src="./js/settings.js"></script>
+  <script src="./js/pib-hub.js"></script>
   <script src="./js/quiz.js"></script>
   <script src="./js/formsetu.js"></script>
   <script src="./js/tools.js"></script>

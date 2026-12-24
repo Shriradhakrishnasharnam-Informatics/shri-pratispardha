@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-23T15:30:00Z",
+  "weekRange": "Dec 17 – Dec 23, 2026",
+  "title": {
+    "en": "Weekly Policy & Exam Roundup",
+    "hi": "साप्ताहिक नीति एवं परीक्षा संकलन",
+    "sa": "साप्ताहिक-नीति-परीक्षा-सङ्कलनम्"
+  },
+  "groups": [
+    {
+      "subject": {
+        "en": "GS-I · Culture, Heritage & Society",
+        "hi": "GS-I · संस्कृति, विरासत एवं समाज",
+        "sa": "GS-I · संस्कृतिः, विरासत् समाजश्च"
+      },
+      "items": [
+        {
+          "examTags": ["upsc_cse", "state_psc", "ugc_net", "teaching", "general"],
+          "ministry": { "en": "Ministry of Culture", "hi": "संस्कृति मंत्रालय", "sa": "संस्कृति-मन्त्रालयः" },
+          "title": {
+            "en": "National Manuscripts Digitisation & Classical Languages",
+            "hi": "राष्ट्रीय पांडुलिपि डिजिटलीकरण एवं शास्त्रीय भाषाएँ",
+            "sa": "राष्ट्रिय-पाण्डुलिपि-अङ्कीयकरणं शास्त्रीय-भाषाश्च"
+          },
+          "summary": {
+            "en": "Expands conservation of palm-leaf and birch-bark texts linked with NMM and Indian Knowledge Systems (IKS), improving open digital access for Devanagari research.",
+            "hi": "NMM और भारतीय ज्ञान परंपरा (IKS) से जुड़कर ताड़पत्र एवं भोजपत्र पांडुलिपियों के संरक्षण और मुक्त डिजिटल शोध का विस्तार।",
+            "sa": "NMM तथा IKS सह संबद्ध्य ताडपत्र-भोजपत्र-पाण्डुलिपीनां संरक्षणस्य मुक्त-डिजिटल-शोधस्य च विस्तारः।"
+          }
+        }
+      ]
+    },
+    {
+      "subject": {
+        "en": "GS-II · Governance, Education & Schemes",
+        "hi": "GS-II · शासन, शिक्षा एवं योजनाएँ",
+        "sa": "GS-II · शासनं, शिक्षा योजनाश्च"
+      },
+      "items": [
+        {
+          "examTags": ["ugc_net", "teaching", "state_psc", "upsc_cse"],
+          "ministry": { "en": "Ministry of Education", "hi": "शिक्षा मंत्रालय", "sa": "शिक्षा-मन्त्रालयः" },
+          "title": {
+            "en": "NEP 2020 Multilingual & Digital Learning Review",
+            "hi": "NEP 2020 बहुभाषी एवं डिजिटल शिक्षण समीक्षा",
+            "sa": "NEP 2020 बहुभाषी डिजिटल-शिक्षण-समीक्षा"
+          },
+          "summary": {
+            "en": "Tracks growth across SWAYAM, DIKSHA, and Academic Bank of Credits (ABC) with focus on Scheduled Languages textbooks and flexible higher-education pathways.",
+            "hi": "SWAYAM, DIKSHA और ABC के विस्तार सहित अनुसूचित भाषाओं की पाठ्यपुस्तकों और लचीले उच्च-शिक्षा विकल्पों की समीक्षा।",
+            "sa": "SWAYAM, DIKSHA, ABC विस्तारेण सह अनुसूचित-भाषा-पाठ्यपुस्तकानां लचील-उच्चशिक्षायाश्च समीक्षा।"
+          }
+        }
+      ]
+    },
+    {
+      "subject": {
+        "en": "GS-III · Economy, Science & Environment",
+        "hi": "GS-III · अर्थव्यवस्था, विज्ञान एवं पर्यावरण",
+        "sa": "GS-III · अर्थव्यवस्था, विज्ञानं पर्यावरणं च"
+      },
+      "items": [
+        {
+          "examTags": ["upsc_cse", "state_psc", "epfo_banking_ssc", "general"],
+          "ministry": { "en": "Ministry of Finance", "hi": "वित्त मंत्रालय", "sa": "वित्त-मन्त्रालयः" },
+          "title": {
+            "en": "DPI & Rural Financial Inclusion Review",
+            "hi": "DPI एवं ग्रामीण वित्तीय समावेशन समीक्षा",
+            "sa": "DPI तथा ग्राम्य-वित्तीय-समावेशन-समीक्षा"
+          },
+          "summary": {
+            "en": "Highlights consent-based lending via Account Aggregator, wider rural UPI adoption, and improved DBT targeting for MSMEs and households.",
+            "hi": "अकाउंट एग्रीगेटर आधारित ऋण, ग्रामीण UPI विस्तार और MSME/परिवारों हेतु बेहतर DBT लक्ष्यीकरण पर केंद्रित।",
+            "sa": "अकाउंट-एग्रीगेटर-ऋणं, ग्राम्य-UPI-विस्तारः, MSME-परिवारेभ्यः श्रेष्ठ-DBT-व्यवस्था च।"
+          }
+        },
+        {
+          "examTags": ["upsc_cse", "state_psc", "ugc_net", "general"],
+          "ministry": { "en": "MoEFCC", "hi": "पर्यावरण मंत्रालय", "sa": "पर्यावरण-मन्त्रालयः" },
+          "title": {
+            "en": "Wetland Conservation & Mission LiFE Drive",
+            "hi": "आर्द्रभूमि संरक्षण एवं मिशन LiFE अभियान",
+            "sa": "आर्द्रभूमि-संरक्षणं LiFE-अभियानं च"
+          },
+          "summary": {
+            "en": "Reinforces Ramsar-aligned protection for urban wetlands as natural flood buffers and aquifer recharge zones.",
+            "hi": "शहरी आर्द्रभूमियों को प्राकृतिक बाढ़-रोधी और भूजल पुनर्भरण क्षेत्र के रूप में संरक्षित करने पर बल।",
+            "sa": "नगरीय-आर्द्रभूमीनां जलोपद्रव-नियन्त्रणाय भूजल-पुनर्भरणाया च रामसर-अनुरूपं संरक्षणम्।"
+          }
+        }
+      ]
+    }
+  ]
+}

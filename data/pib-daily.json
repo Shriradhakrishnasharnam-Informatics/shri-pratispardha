@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-23T15:30:00Z",
+  "summarizedWithAI": true,
+  "source": "Press Information Bureau (PIB), Government of India",
+  "items": [
+    {
+      "id": "pib-seed-1",
+      "date": "2026-12-23",
+      "priority": "high",
+      "url": "https://www.pib.gov.in/allRel.aspx?reg=3&lang=1",
+      "ministry": {
+        "en": "Ministry of Finance",
+        "hi": "वित्त मंत्रालय",
+        "sa": "वित्त-मन्त्रालयः"
+      },
+      "category": {
+        "en": "Economy",
+        "hi": "अर्थव्यवस्था",
+        "sa": "अर्थव्यवस्था"
+      },
+      "examTags": ["upsc_cse", "state_psc", "epfo_banking_ssc", "general"],
+      "title": {
+        "en": "Digital Public Infrastructure & Financial Inclusion Milestone Review",
+        "hi": "डिजिटल सार्वजनिक अवसंरचना एवं वित्तीय समावेशन प्रगति समीक्षा",
+        "sa": "डिजिटल-सार्वजनिक-अवसंरचना तथा वित्तीय-समावेशन-प्रगति-समीक्षा"
+      },
+      "examAngle": {
+        "en": "High-yield for GS-III Inclusive Growth, Prelims DPI questions, and Banking/EPFO financial inclusion targets.",
+        "hi": "GS-III समावेशी विकास, प्रारंभिक परीक्षा DPI प्रश्न और बैंकिंग/EPFO वित्तीय समावेशन लक्ष्यों हेतु अत्यंत महत्वपूर्ण।",
+        "sa": "GS-III समावेशि-विकासाय, प्रारम्भिक-परीक्षा DPI-प्रश्नेभ्यः, बैंकिंग/EPFO वित्तीय-समावेशनाय च अतीव महत्त्वपूर्णम्।"
+      },
+      "summaryBullets": {
+        "en": [
+          "Prelims Fact: India Stack integrates Aadhaar, UPI, DigiLocker, and Account Aggregator framework for consent-based credit.",
+          "Key Focus: Expanding rural merchant acceptance and strengthening cyber-fraud grievance redressal timelines.",
+          "Mains GS-III Angle: Enhances Direct Benefit Transfer (DBT) efficiency, reduces leakage, and lowers transaction costs for MSMEs."
+        ],
+        "hi": [
+          "प्रारंभिक तथ्य: इंडिया स्टैक आधार, UPI, डिजिलॉकर और अकाउंट एग्रीगेटर ढाँचे को सहमति-आधारित ऋण हेतु जोड़ता है।",
+          "मुख्य बिंदु: ग्रामीण व्यापारियों में डिजिटल भुगतान का विस्तार और साइबर धोखाधड़ी निवारण प्रणाली का सुदृढ़ीकरण।",
+          "मुख्य परीक्षा GS-III दृष्टिकोण: प्रत्यक्ष लाभ अंतरण (DBT) की दक्षता बढ़ाता है, रिसाव घटाता है और MSME लागत कम करता है।"
+        ],
+        "sa": [
+          "प्रारम्भिक-तथ्यम्: इण्डिया-स्टैक् आधारम्, UPI, डिजिलॉकरं, अकाउंट-एग्रीगेटर-तन्त्रं च सहमति-आधारित-ऋणाय योजयति।",
+          "मुख्य-बिन्दुः: ग्राम्य-व्यापारेषु डिजिटल-भुगतान-विस्तारः तथा साइबर-वञ्चना-निवारण-व्यवस्थायाः सुदृढीकरणम्।",
+          "मुख्य-GS-III कोणः: प्रत्यक्ष-लाभ-हस्तान्तरणस्य (DBT) दक्षतां वर्धयति, हानिं न्यूनीकरोति MSME-व्ययं च ह्रासयति।"
+        ]
+      },
+      "mcqs": [
+        {
+          "question": {
+            "en": "Which of the following is NOT typically counted as a core layer of India's Digital Public Infrastructure (DPI)?",
+            "hi": "निम्नलिखित में से किसे सामान्यतः भारत के डिजिटल सार्वजनिक अवसंरचना (DPI) की मुख्य परत नहीं माना जाता है?",
+            "sa": "निम्नलिखितेषु किं सामान्यतः भारतस्य डिजिटल-सार्वजनिक-अवसंरचनायाः (DPI) मुख्यस्तरः न मन्यते?"
+          },
+          "options": {
+            "en": ["Aadhaar (Identity)", "UPI (Payments)", "Account Aggregator (Consent Data)", "Proprietary Social Media Ad Engine"],
+            "hi": ["आधार (पहचान)", "UPI (भुगतान)", "अकाउंट एग्रीगेटर (सहमति डेटा)", "निजी सोशल मीडिया विज्ञापन इंजन"],
+            "sa": ["आधारम् (अभिज्ञानम्)", "UPI (भुगतानम्)", "अकाउंट-एग्रीगेटरः (सहमति-दत्तम्)", "निजी-सोशल-मीडिया विज्ञापन-तन्त्रम्"]
+          },
+          "answerIndex": 3,
+          "explanation": {
+            "en": "DPI consists of open, interoperable public rails for identity (Aadhaar), payments (UPI), and consent-driven data exchange (Account Aggregator/DigiLocker).",
+            "hi": "DPI में पहचान (आधार), भुगतान (UPI) और सहमति-आधारित डेटा विनिमय (अकाउंट एग्रीगेटर/डिजिलॉकर) जैसे खुले व अंतर-संचालनीय सार्वजनिक ढाँचे शामिल हैं।",
+            "sa": "DPI मध्ये अभिज्ञान-भुगतान-सहमतिदत्तविनिमयाय (आधार-UPI-डिजिलॉकर) मुक्तानि सार्वजनिक-तन्त्राणि अन्तर्भवन्ति।"
+          }
+        },
+        {
+          "question": {
+            "en": "What is the primary role of the Account Aggregator (AA) framework in India?",
+            "hi": "भारत में अकाउंट एग्रीगेटर (AA) ढाँचे की प्राथमिक भूमिका क्या है?",
+            "sa": "भारते अकाउंट-एग्रीगेटर (AA) तन्त्रस्य प्राथमिकी भूमिका का अस्ति?"
+          },
+          "options": {
+            "en": ["Printing currency notes", "Consent-based encrypted financial data sharing", "Conducting civil service exams", "Managing highway tolls"],
+            "hi": ["मुद्रा नोट छापना", "सहमति-आधारित एन्क्रिप्टेड वित्तीय डेटा साझाकरण", "सिविल सेवा परीक्षाएँ आयोजित करना", "राजमार्ग टोल प्रबंधन"],
+            "sa": ["मुद्रापत्र-मुद्रणम्", "सहमति-आधारितं वित्तीय-दत्त-विनिमयः", "प्रशासकीय-परीक्षा-संचालनम्", "राजमार्ग-शुल्क-प्रबन्धनम्"]
+          },
+          "answerIndex": 1,
+          "explanation": {
+            "en": "The AA framework regulated by RBI enables secure, consent-based sharing of financial information between Financial Information Providers and Users.",
+            "hi": "RBI द्वारा विनियमित AA ढाँचा वित्तीय सूचना प्रदाताओं और उपयोगकर्ताओं के बीच सुरक्षित, सहमति-आधारित डेटा साझाकरण सुनिश्चित करता है।",
+            "sa": "RBI-नियन्त्रितम् AA तन्त्रं वित्तीय-संस्थानां मध्ये सुरक्षितं सहमति-आधारितं दत्त-विनिमयं सुकरं करोति।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pib-seed-2",
+      "date": "2026-12-22",
+      "priority": "high",
+      "url": "https://www.pib.gov.in/allRel.aspx?reg=3&lang=1",
+      "ministry": {
+        "en": "Ministry of Culture",
+        "hi": "संस्कृति मंत्रालय",
+        "sa": "संस्कृति-मन्त्रालयः"
+      },
+      "category": {
+        "en": "Culture & Sanskrit",
+        "hi": "संस्कृति एवं संस्कृत",
+        "sa": "संस्कृतिः संस्कृतं च"
+      },
+      "examTags": ["upsc_cse", "state_psc", "ugc_net", "teaching", "general"],
+      "title": {
+        "en": "National Manuscripts Digitisation & Classical Languages Promotion Initiative",
+        "hi": "राष्ट्रीय पांडुलिपि डिजिटलीकरण एवं शास्त्रीय भाषा संवर्धन पहल",
+        "sa": "राष्ट्रिय-पाण्डुलिपि-अङ्कीयकरणं तथा शास्त्रीय-भाषा-संवर्धन-प्रकल्पः"
+      },
+      "examAngle": {
+        "en": "Directly relevant for UPSC Prelims Art & Culture, UGC NET Sanskrit/Hindi, and Teaching pedagogy & heritage questions.",
+        "hi": "UPSC प्रारंभिक कला एवं संस्कृति, UGC NET संस्कृत/हिन्दी तथा शिक्षण परीक्षाओं हेतु अत्यंत उपयोगी।",
+        "sa": "UPSC कला-संस्कृतिः, UGC NET संस्कृत-हिन्दी, शिक्षण-परीक्षाभ्यश्च साक्षात् उपयोगी।"
+      },
+      "summaryBullets": {
+        "en": [
+          "Prelims Fact: Focuses on conserving ancient palm-leaf and birch-bark manuscripts across Sanskrit, Pali, Prakrit, Tamil, Telugu, Kannada, Malayalam, Odia, Marathi, Bengali, and Assamese.",
+          "Institutional Link: Strengthens digital repositories linked with National Mission for Manuscripts (NMM) and Indian Knowledge Systems (IKS).",
+          "Mains GS-I Angle: Bridges civilizational heritage with open-access digital scholarship and AI-assisted OCR for Devanagari scripts."
+        ],
+        "hi": [
+          "प्रारंभिक तथ्य: संस्कृत, पालि, प्राकृत, तमिल, तेलुगु, कन्नड़, मलयालम, ओडिया, मराठी, बंगाली और असमिया पांडुलिपियों का संरक्षण।",
+          "संस्थागत संदर्भ: राष्ट्रीय पांडुलिपि मिशन (NMM) और भारतीय ज्ञान परंपरा (IKS) से जुड़े डिजिटल भंडार का सुदृढ़ीकरण।",
+          "मुख्य GS-I दृष्टिकोण: सांस्कृतिक विरासत को मुक्त डिजिटल शोध और देवनागरी OCR तकनीक से जोड़ना।"
+        ],
+        "sa": [
+          "प्रारम्भिक-तथ्यम्: संस्कृत-पालि-प्राकृत-तमिल-तेलुगु-कन्नड-मलयालम-ओडिया-मराठी-बाङ्गला-असमिया-पाण्डुलिपीनां संरक्षणम्।",
+          "संस्थागत-सन्दर्भः: राष्ट्रिय-पाण्डुलिपि-अभियानेन (NMM) भारतीय-ज्ञान-परम्परया (IKS) च सह डिजिटल-कोश-सुदृढीकरणम्।",
+          "मुख्य-GS-I कोणः: प्राचीन-सभ्यता-परम्परायाः मुक्त-डिजिटल-शोधेन देवनागरी-OCR-तन्त्रज्ञानेन च सह समन्वयः।"
+        ]
+      },
+      "mcqs": [
+        {
+          "question": {
+            "en": "The National Mission for Manuscripts (NMM) operates under which Union Ministry?",
+            "hi": "राष्ट्रीय पांडुलिपि मिशन (NMM) किस केंद्रीय मंत्रालय के अधीन कार्य करता है?",
+            "sa": "राष्ट्रिय-पाण्डुलिपि-अभियानं (NMM) कस्य केन्द्रीय-मन्त्रालयस्य अधीनं कार्यं करोति?"
+          },
+          "options": {
+            "en": ["Ministry of Culture", "Ministry of Home Affairs", "Ministry of Commerce", "Ministry of Railways"],
+            "hi": ["संस्कृति मंत्रालय", "गृह मंत्रालय", "वाणिज्य मंत्रालय", "रेल मंत्रालय"],
+            "sa": ["संस्कृति-मन्त्रालयः", "गृह-मन्त्रालयः", "वाणिज्य-मन्त्रालयः", "रेल-मन्त्रालयः"]
+          },
+          "answerIndex": 0,
+          "explanation": {
+            "en": "NMM was launched by the Ministry of Culture (2003) to unearth, preserve, document, and digitise India's manuscript wealth.",
+            "hi": "NMM की शुरुआत संस्कृति मंत्रालय द्वारा 2003 में भारत की पांडुलिपि विरासत के संरक्षण व डिजिटलीकरण हेतु की गई थी।",
+            "sa": "भारतस्य पाण्डुलिपि-सम्पदः संरक्षणाय अङ्कीयकरणाय च संस्कृति-मन्त्रालयेन २००३ तमे वर्षे NMM प्रारब्धम्।"
+          }
+        },
+        {
+          "question": {
+            "en": "Which traditional Indian writing surfaces are most commonly preserved under manuscript digitisation drives?",
+            "hi": "पांडुलिपि डिजिटलीकरण अभियानों में सामान्यतः किन पारंपरिक भारतीय लेखन सामग्रियों का संरक्षण किया जाता है?",
+            "sa": "पाण्डुलिपि-अङ्कीयकरणे सामान्यतः काः पारम्परिक्यः भारतीय-लेखनसामग्र्यः संरक्ष्यन्ते?"
+          },
+          "options": {
+            "en": ["Plastic sheets & vinyl", "Palm-leaf (Tadpatra) & Birch-bark (Bhojpatra)", "Thermal receipt paper", "Carbon film only"],
+            "hi": ["प्लास्टिक शीट व विनाइल", "ताड़पत्र एवं भोजपत्र", "थर्मल रसीद कागज़", "केवल कार्बन फ़िल्म"],
+            "sa": ["प्लास्टिक-पत्रम्", "ताडपत्रं तथा भोजपत्रम्", "थर्मल-पत्रम्", "केवलं कार्बन-फलकम्"]
+          },
+          "answerIndex": 1,
+          "explanation": {
+            "en": "Ancient Indian manuscripts were predominantly inscribed on Tadpatra (palm-leaf), Bhojpatra (birch-bark), and handmade paper.",
+            "hi": "प्राचीन भारतीय पांडुलिपियाँ प्रमुखतः ताड़पत्र, भोजपत्र और हस्तनिर्मित कागज़ पर लिखी जाती थीं।",
+            "sa": "प्राचीनाः भारतीय-पाण्डुलिपयः मुख्यतः ताडपत्रे, भोजपत्रे, हस्तनिर्मित-पत्रे च लिखिताः भवन्ति स्म।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pib-seed-3",
+      "date": "2026-12-21",
+      "priority": "medium",
+      "url": "https://www.pib.gov.in/allRel.aspx?reg=3&lang=1",
+      "ministry": {
+        "en": "Ministry of Environment, Forest and Climate Change",
+        "hi": "पर्यावरण, वन एवं जलवायु परिवर्तन मंत्रालय",
+        "sa": "पर्यावरण-वन-जलवायु-परिवर्तन-मन्त्रालयः"
+      },
+      "category": {
+        "en": "Environment",
+        "hi": "पर्यावरण",
+        "sa": "पर्यावरणम्"
+      },
+      "examTags": ["upsc_cse", "state_psc", "ugc_net", "general"],
+      "title": {
+        "en": "Wetland Conservation & LiFE (Lifestyle for Environment) Awareness Drive",
+        "hi": "आर्द्रभूमि संरक्षण एवं LiFE (पर्यावरण के लिए जीवनशैली) जागरूकता अभियान",
+        "sa": "आर्द्रभूमि-संरक्षणं तथा LiFE (पर्यावरणाय जीवनशैली) अभियानम्"
+      },
+      "examAngle": {
+        "en": "Key for Ramsar Convention updates, State PSC ecology MCQs, and UGC NET Paper 1 People, Development & Environment.",
+        "hi": "रामसर कन्वेंशन, राज्य PSC पारिस्थितिकी MCQs और UGC NET पेपर-1 पर्यावरण इकाई हेतु उपयोगी।",
+        "sa": "रामसर-सम्मेलनाय, राज्य-PSC पर्यावरण-प्रश्नेभ्यः, UGC NET प्रथम-पत्राय च उपयोगी।"
+      },
+      "summaryBullets": {
+        "en": [
+          "Prelims Fact: Ramsar Convention (1971) designates Wetlands of International Importance; India celebrates World Wetlands Day on February 2.",
+          "Community Pillar: Mission LiFE promotes mindful resource consumption, water conservation, and reduced single-use plastics.",
+          "Mains GS-III Angle: Urban wetlands act as natural flood buffers, recharge aquifers, and mitigate urban heat island effects."
+        ],
+        "hi": [
+          "प्रारंभिक तथ्य: रामसर कन्वेंशन (1971) अंतरराष्ट्रीय महत्व की आर्द्रभूमियों को नामित करता है; 2 फ़रवरी को विश्व आर्द्रभूमि दिवस मनाया जाता है।",
+          "सामुदायिक स्तंभ: मिशन LiFE संसाधनों के विवेकपूर्ण उपयोग, जल संरक्षण और प्लास्टिक न्यूनीकरण को बढ़ावा देता है।",
+          "मुख्य GS-III दृष्टिकोण: शहरी आर्द्रभूमियाँ प्राकृतिक बाढ़-रोधी तंत्र, भूजल पुनर्भरण और तापमान संतुलन में सहायक हैं।"
+        ],
+        "sa": [
+          "प्रारम्भिक-तथ्यम्: रामसर-सम्मेलनं (१९७१) अन्ताराष्ट्रिय-महत्त्वयुक्ताः आर्द्रभूमीः चिह्नयति; फरवरी २ दिनाङ्के विश्व-आर्द्रभूमि-दिवसः मान्यते।",
+          "सामुदायिक-पक्षः: LiFE अभियानं जलसंरक्षणं, संसाधन-सदुपयोगं प्लास्टिक-न्यूनतां च प्रोत्साहयति।",
+          "मुख्य-GS-III कोणः: नगराणां आर्द्रभूमयः प्राकृतिक-जलोपद्रव-नियन्त्रणे भूजल-वर्धने च सहायिकाः भवन्ति।"
+        ]
+      },
+      "mcqs": [
+        {
+          "question": {
+            "en": "World Wetlands Day is observed every year on which date?",
+            "hi": "विश्व आर्द्रभूमि दिवस प्रतिवर्ष किस तिथि को मनाया जाता है?",
+            "sa": "विश्व-आर्द्रभूमि-दिवसः प्रतिवर्षं कस्मिन् दिनाङ्के मान्यते?"
+          },
+          "options": {
+            "en": ["February 2", "April 22", "June 5", "September 16"],
+            "hi": ["2 फ़रवरी", "22 अप्रैल", "5 जून", "16 सितंबर"],
+            "sa": ["२ फरवरी", "२२ अप्रैल", "५ जून", "१६ सितम्बर"]
+          },
+          "answerIndex": 0,
+          "explanation": {
+            "en": "February 2 marks the adoption of the Ramsar Convention on Wetlands in 1971 in Ramsar, Iran.",
+            "hi": "2 फ़रवरी 1971 को ईरान के रामसर शहर में आर्द्रभूमियों पर रामसर कन्वेंशन को अपनाया गया था।",
+            "sa": "१९७१ तमे वर्षे फरवरी २ दिनाङ्के ईरानदेशस्य रामसर-नगरे आर्द्रभूमि-सम्मेलनं स्वीकृतम्।"
+          }
+        },
+        {
+          "question": {
+            "en": "Which ecological service is directly provided by healthy urban wetlands?",
+            "hi": "स्वस्थ शहरी आर्द्रभूमियों द्वारा प्रत्यक्ष रूप से कौन-सी पारिस्थितिक सेवा प्रदान की जाती है?",
+            "sa": "स्वस्थ-नगरीय-आर्द्रभूमिभिः साक्षात् का पारिस्थितिक-सेवा प्रदीयते?"
+          },
+          "options": {
+            "en": ["Increasing soil salinity", "Flood buffering & groundwater recharge", "Accelerating urban heat islands", "Promoting plastic accumulation"],
+            "hi": ["मिट्टी की लवणता बढ़ाना", "बाढ़ नियंत्रण एवं भूजल पुनर्भरण", "शहरी ऊष्मा द्वीप बढ़ाना", "प्लास्टिक संचय बढ़ाना"],
+            "sa": ["मृत्तिका-लवणता-वर्धनम्", "जलोपद्रव-नियन्त्रणं भूजल-पुनर्भरणं च", "उष्णता-वृद्धिः", "प्लास्टिक-सञ्चयः"]
+          },
+          "answerIndex": 1,
+          "explanation": {
+            "en": "Wetlands act like natural sponges — absorbing excess storm runoff, filtering pollutants, and recharging underground aquifers.",
+            "hi": "आर्द्रभूमियाँ प्राकृतिक स्पंज की तरह कार्य करती हैं — अतिरिक्त वर्षा जल सोखती हैं, प्रदूषण छानती हैं और भूजल बढ़ाती हैं।",
+            "sa": "आर्द्रभूमयः प्राकृतिक-स्पञ्जवत् अतिरिक्त-जलं शोषयन्ति, प्रदूषकान् शोधयन्ति, भूजलं च वर्धयन्ति।"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pib-seed-4",
+      "date": "2026-12-20",
+      "priority": "medium",
+      "url": "https://www.pib.gov.in/allRel.aspx?reg=3&lang=1",
+      "ministry": {
+        "en": "Ministry of Education",
+        "hi": "शिक्षा मंत्रालय",
+        "sa": "शिक्षा-मन्त्रालयः"
+      },
+      "category": {
+        "en": "Schemes",
+        "hi": "सरकारी योजनाएँ",
+        "sa": "शासकीय-योजनाः"
+      },
+      "examTags": ["ugc_net", "teaching", "state_psc", "upsc_cse"],
+      "title": {
+        "en": "NEP Implementation Progress: Indian Languages & Digital Learning Platforms",
+        "hi": "NEP क्रियान्वयन प्रगति: भारतीय भाषाएँ एवं डिजिटल शिक्षण मंच",
+        "sa": "NEP क्रियान्वयन-प्रगतिः: भारतीय-भाषाः डिजिटल-शिक्षण-मञ्चाश्च"
+      },
+      "examAngle": {
+        "en": "Core topic for UGC NET Paper 1 Higher Education System, BPSC TRE/STET pedagogy, and GS-II Education governance.",
+        "hi": "UGC NET पेपर-1 उच्च शिक्षा प्रणाली, BPSC TRE/STET शिक्षाशास्त्र और GS-II शिक्षा शासन हेतु प्रमुख विषय।",
+        "sa": "UGC NET प्रथमपत्र-उच्चशिक्षा, BPSC TRE/STET शिक्षणशास्त्रं, GS-II शिक्षा-शासनं च।"
+      },
+      "summaryBullets": {
+        "en": [
+          "Prelims Fact: SWAYAM, DIKSHA, and Academic Bank of Credits (ABC) form core digital pillars under NEP 2020.",
+          "Multilingual Focus: Expansion of textbooks and open courses in Scheduled Languages to improve conceptual comprehension.",
+          "Mains Angle: Addresses digital divide, equitable rural access, and flexible multiple entry-exit pathways in higher education."
+        ],
+        "hi": [
+          "प्रारंभिक तथ्य: SWAYAM, DIKSHA और एकेडमिक बैंक ऑफ क्रेडिट्स (ABC) NEP 2020 के प्रमुख डिजिटल स्तंभ हैं।",
+          "बहुभाषी जोर: वैचारिक समझ बेहतर बनाने हेतु अनुसूचित भाषाओं में पाठ्यपुस्तकों व मुक्त पाठ्यक्रमों का विस्तार।",
+          "मुख्य दृष्टिकोण: डिजिटल विभाजन का समाधान, ग्रामीण पहुँच और उच्च शिक्षा में लचीले प्रवेश-निकास विकल्प।"
+        ],
+        "sa": [
+          "प्रारम्भिक-तथ्यम्: SWAYAM, DIKSHA, Academic Bank of Credits (ABC) च NEP 2020 इत्यस्य मुख्य-डिजिटल-स्तम्भाः सन्ति।",
+          "बहुभाषी-प्रयासः: सम्यग्बोधाय अनुसूचित-भाषासु पाठ्यपुस्तकानां मुक्त-पाठ्यक्रमाणां च विस्तारः।",
+          "मुख्य-कोणः: डिजिटल-भेदस्य निवारणं, ग्राम्य-प्रवेशः उच्चशिक्षायां लचील-प्रवेशनिर्गम-व्यवस्था च।"
+        ]
+      },
+      "mcqs": [
+        {
+          "question": {
+            "en": "What is the purpose of the Academic Bank of Credits (ABC) under NEP 2020?",
+            "hi": "NEP 2020 के अंतर्गत एकेडमिक बैंक ऑफ क्रेडिट्स (ABC) का क्या उद्देश्य है?",
+            "sa": "NEP 2020 अन्तर्गतम् Academic Bank of Credits (ABC) इत्यस्य उद्देश्यः कः?"
+          },
+          "options": {
+            "en": ["Issuing agricultural loans", "Digitally storing & transferring academic credits across HEIs", "Collecting GST returns", "Issuing railway tickets"],
+            "hi": ["कृषि ऋण देना", "उच्च शिक्षण संस्थानों के बीच शैक्षणिक क्रेडिट का डिजिटल संग्रहण व हस्तांतरण", "GST रिटर्न संग्रह", "रेल टिकट जारी करना"],
+            "sa": ["कृषि-ऋण-वितरणम्", "उच्चशिक्षण-संस्थानां मध्ये शैक्षणिक-क्रेडिट-सञ्चयः हस्तान्तरणं च", "GST संग्रहः", "रेल-पत्र-वितरणम्"]
+          },
+          "answerIndex": 1,
+          "explanation": {
+            "en": "ABC enables students to digitally store, redeem, and transfer earned credits, supporting flexible entry and exit across institutions.",
+            "hi": "ABC छात्रों को अर्जित क्रेडिट को डिजिटल रूप से सहेजने व संस्थानों के बीच स्थानांतरित करने की सुविधा देता है।",
+            "sa": "ABC छात्रेभ्यः अर्जित-क्रेडिट-सञ्चयं विभिन्न-संस्थानां मध्ये हस्तान्तरणं च सुकरं करोति।"
+          }
+        }
+      ]
+    }
+  ],
+  "ebooklets": [
+    {
+      "id": "eb-1",
+      "year": "2026",
+      "category": { "en": "Economy & Budget", "hi": "अर्थव्यवस्था व बजट", "sa": "अर्थव्यवस्था अर्थसंकल्पश्च" },
+      "title": {
+        "en": "PIB Official E-Booklets Archive",
+        "hi": "PIB आधिकारिक ई-पुस्तिका संग्रह",
+        "sa": "PIB आधिकारिक-ई-पुस्तिका-संग्रहः"
+      },
+      "desc": {
+        "en": "Browse official ministry compendiums, policy achievements, and flagship scheme booklets published by Press Information Bureau.",
+        "hi": "पत्र सूचना कार्यालय द्वारा प्रकाशित मंत्रालय संकलन, नीतिगत उपलब्धियाँ और प्रमुख योजनाओं की ई-पुस्तिकाएँ पढ़ें।",
+        "sa": "पत्र-सूचना-कार्यालयेन प्रकाशितानि मन्त्रालय-सङ्कलनानि योजना-ई-पुस्तिकाश्च पठतु।"
+      },
+      "url": "https://www.pib.gov.in/ViewAllEbooklet.aspx?reg=3&lang=1"
+    },
+    {
+      "id": "eb-2",
+      "year": "2026",
+      "category": { "en": "Governance & Polity", "hi": "शासन व राजव्यवस्था", "sa": "शासनं राजव्यवस्था च" },
+      "title": {
+        "en": "PIB Hindi Releases Portal",
+        "hi": "PIB हिन्दी विज्ञप्ति पोर्टल",
+        "sa": "PIB हिन्दी-विज्ञप्ति-द्वारम्"
+      },
+      "desc": {
+        "en": "Official Press Information Bureau releases in Hindi for UPSC, State PSC, and Teaching aspirants.",
+        "hi": "UPSC, राज्य PSC और शिक्षण परीक्षाओं के अभ्यर्थियों हेतु हिन्दी में आधिकारिक PIB विज्ञप्तियाँ।",
+        "sa": "UPSC, राज्य-PSC, शिक्षण-परीक्षार्थिभ्यश्च हिन्दी-भाषायाम् आधिकारिक-PIB-विज्ञप्तयः।"
+      },
+      "url": "https://www.pib.gov.in/allRel.aspx?reg=3&lang=2"
+    }
+  ]
+}

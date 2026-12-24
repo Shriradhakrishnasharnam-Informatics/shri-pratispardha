@@ -2033,3 +2033,288 @@ tr:last-child td {
 }
 
 
+
+/* =====================================================================
+   Settings, Exam Profile, Book JSON Manager, AI Manager & PIB Hub
+   (Light, Dark & High-Contrast Grayscale safe)
+   ===================================================================== */
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+
+.profile-chip-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.85rem 0.95rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.profile-chip-card input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.profile-chip-card.active {
+  border-color: var(--accent);
+  border-width: 2px;
+  background: var(--accent-soft);
+}
+
+.profile-chip-title {
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.profile-chip-desc {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-top: 0.18rem;
+  line-height: 1.45;
+}
+
+.status-banner {
+  padding: 0.72rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.status-banner.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+.status-banner.warn { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+.status-banner.bad { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+.status-banner.info { border-color: var(--info); background: var(--info-bg); color: var(--info); }
+
+.schema-pre {
+  margin: 0.6rem 0 0;
+  padding: 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+/* OnlyOffice-style AI Provider Manager */
+.ai-manager-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.ai-provider-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ai-provider-card {
+  text-align: left;
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface-elevated);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--ink);
+  font-family: inherit;
+}
+
+.ai-provider-card:hover {
+  border-color: var(--border-strong);
+}
+
+.ai-provider-card.selected {
+  border-color: var(--accent);
+  border-width: 2px;
+  background: var(--accent-soft);
+}
+
+.ai-provider-name {
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.ai-provider-desc {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.ai-provider-editor {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  background: var(--surface-elevated);
+}
+
+.ai-guide-details {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  padding: 0.65rem 0.85rem;
+}
+
+.ai-guide-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+.ai-guide-list {
+  margin: 0.6rem 0 0.2rem;
+  padding-left: 1.25rem;
+  font-size: 0.86rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+/* Native In-App PIB Intelligence Hub */
+.pib-hub-header {
+  border-top: 4px solid var(--accent);
+}
+
+.pib-filter-row {
+  padding-top: 0.4rem;
+  border-top: 1px dashed var(--border);
+}
+
+.pib-subtabs {
+  padding-top: 0.3rem;
+}
+
+.chip-sm {
+  padding: 0.28rem 0.65rem;
+  font-size: 0.8rem;
+}
+
+.pib-digest-card.is-high {
+  border-left: 5px solid var(--accent);
+}
+
+.pib-digest-title {
+  margin: 0.1rem 0;
+  font-size: 1.12rem;
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+.pib-why-box {
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  font-size: 0.87rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.pib-why-box strong {
+  color: var(--accent);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.pib-summary-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  margin-bottom: 0.25rem;
+}
+
+.pib-bullets {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.92rem;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+}
+
+.pib-bullets li + li {
+  margin-top: 0.25rem;
+}
+
+.pib-orig-link {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--info);
+  text-decoration: none;
+}
+
+.pib-orig-link:hover {
+  text-decoration: underline;
+}
+
+.pib-ai-box {
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--info);
+  background: var(--info-bg);
+}
+
+.pib-ai-meta {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--info);
+  margin-bottom: 0.35rem;
+}
+
+.pib-ai-text {
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+  line-height: 1.58;
+  color: var(--ink);
+}
+
+.pib-weekly-item {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+}
+
+.pib-quiz-cta {
+  border-left: 5px solid var(--ok);
+  background: var(--ok-bg);
+}
+
+@media (max-width: 860px) {
+  .ai-manager-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .topbar, .site-footer, .subtab-bar, .pib-no-print, #pibHubControls, .toast-container {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .pib-monthly-printable .card {
+    border: 1px solid #000 !important;
+    box-shadow: none !important;
+  }
+}

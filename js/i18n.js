@@ -313,6 +313,8 @@ window.SRK_I18N = {
 
       // Bilingual Mode & Resources Hub
       navResources: 'Resources Hub',
+      navSettings: '⚙ Settings',
+      manageBooksInSettings: '⚙ Book JSON Manager (Settings)',
       openResourcesBtn: 'Open Resources Hub',
       qaResourcesTitle: 'Aspirants’ Resources Hub',
       qaResourcesDesc: 'Official PIB India press releases & e-booklets, complete Sanskrit Sahitya digital library directory, exam portals, and your saved links.',
@@ -667,6 +669,8 @@ window.SRK_I18N = {
 
       // Bilingual Mode & Resources Hub
       navResources: 'संसाधन केंद्र',
+      navSettings: '⚙ सेटिंग्स',
+      manageBooksInSettings: '⚙ पुस्तक JSON प्रबंधक (सेटिंग्स)',
       openResourcesBtn: 'संसाधन केंद्र खोलें',
       qaResourcesTitle: 'अभ्यर्थी संसाधन केंद्र',
       qaResourcesDesc: 'आधिकारिक PIB भारत प्रेस विज्ञप्तियाँ एवं ई-पुस्तिकाएँ, संपूर्ण संस्कृतसाहित्यम् डिजिटल पुस्तकालय निर्देशिका, परीक्षा पोर्टल और आपके सहेजे गए लिंक।',
@@ -1021,6 +1025,8 @@ window.SRK_I18N = {
 
       // Bilingual Mode & Resources Hub
       navResources: 'संसाधन-केन्द्रम्',
+      navSettings: '⚙ विन्यासः',
+      manageBooksInSettings: '⚙ पुस्तक-JSON प्रबन्धकः (विन्यासः)',
       openResourcesBtn: 'संसाधन-केन्द्रम् उद्घाटयतु',
       qaResourcesTitle: 'अभ्यर्थि-संसाधन-केन्द्रम्',
       qaResourcesDesc: 'भारतशासनस्य आधिकारिकानि PIB प्रकाशनानि, संपूर्णं संस्कृतसाहित्यम् डिजिटल-पुस्तकालयः, परीक्षा-पोर्टलानि भवतः संरक्षित-सूत्राणि च।',

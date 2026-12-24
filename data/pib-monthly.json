@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-23T15:30:00Z",
+  "monthLabel": "December 2026",
+  "title": {
+    "en": "Monthly PIB Revision Compendium",
+    "hi": "मासिक PIB पुनरावृत्ति संकलन",
+    "sa": "मासिक-PIB पुनरावृत्ति-सङ्कलनम्"
+  },
+  "sections": [
+    {
+      "heading": {
+        "en": "Economy & Digital Public Infrastructure",
+        "hi": "अर्थव्यवस्था एवं डिजिटल सार्वजनिक अवसंरचना",
+        "sa": "अर्थव्यवस्था डिजिटल-सार्वजनिक-अवसंरचना च"
+      },
+      "highlights": [
+        {
+          "label": { "en": "India Stack & DPI", "hi": "इंडिया स्टैक एवं DPI", "sa": "इण्डिया-स्टैक् तथा DPI" },
+          "detail": {
+            "en": "Aadhaar, UPI, DigiLocker, and Account Aggregator continue expanding consent-based formal credit and reducing DBT leakage.",
+            "hi": "आधार, UPI, डिजिलॉकर और अकाउंट एग्रीगेटर सहमति-आधारित औपचारिक ऋण बढ़ा रहे हैं और DBT रिसाव घटा रहे हैं।",
+            "sa": "आधारम्, UPI, डिजिलॉकरम्, अकाउंट-एग्रीगेटरश्च सहमति-आधारितम् औपचारिक-ऋणं वर्धयन्ति DBT-हानिं च न्यूनीकुर्वन्ति।"
+          }
+        }
+      ]
+    },
+    {
+      "heading": {
+        "en": "Culture, Sanskrit & Education",
+        "hi": "संस्कृति, संस्कृत एवं शिक्षा",
+        "sa": "संस्कृतिः, संस्कृतं शिक्षा च"
+      },
+      "highlights": [
+        {
+          "label": { "en": "Manuscripts & IKS", "hi": "पांडुलिपियाँ एवं IKS", "sa": "पाण्डुलिपयः तथा IKS" },
+          "detail": {
+            "en": "Renewed digitisation of classical texts under Ministry of Culture / NMM supporting open-access research and Devanagari OCR.",
+            "hi": "संस्कृति मंत्रालय / NMM के अंतर्गत शास्त्रीय ग्रंथों का डिजिटलीकरण, मुक्त शोध और देवनागरी OCR को प्रोत्साहन।",
+            "sa": "संस्कृति-मन्त्रालयस्य / NMM अधीनं शास्त्रीय-ग्रन्थानाम् अङ्कीयकरणं मुक्तशोध-देवनागरी-OCR-समर्थनं च।"
+          }
+        },
+        {
+          "label": { "en": "NEP 2020 Platforms", "hi": "NEP 2020 मंच", "sa": "NEP 2020 मञ्चाः" },
+          "detail": {
+            "en": "Continued expansion of SWAYAM, DIKSHA, and Academic Bank of Credits (ABC) across Indian languages.",
+            "hi": "भारतीय भाषाओं में SWAYAM, DIKSHA और एकेडमिक बैंक ऑफ क्रेडिट्स (ABC) का निरंतर विस्तार।",
+            "sa": "भारतीय-भाषासु SWAYAM, DIKSHA, ABC इत्यादीनां निरन्तर-विस्तारः।"
+          }
+        }
+      ]
+    },
+    {
+      "heading": {
+        "en": "Environment & Climate Action",
+        "hi": "पर्यावरण एवं जलवायु कार्रवाई",
+        "sa": "पर्यावरणं जलवायु-रक्षा च"
+      },
+      "highlights": [
+        {
+          "label": { "en": "Wetlands & Mission LiFE", "hi": "आर्द्रभूमि एवं मिशन LiFE", "sa": "आर्द्रभूमिः तथा LiFE-अभियानम्" },
+          "detail": {
+            "en": "Ramsar-aligned urban wetland restoration paired with community LiFE habits for water conservation and plastic reduction.",
+            "hi": "रामसर-अनुरूप शहरी आर्द्रभूमि पुनरुद्धार तथा जल संरक्षण व प्लास्टिक न्यूनीकरण हेतु मिशन LiFE।",
+            "sa": "रामसर-अनुरूप-आर्द्रभूमि-पुनरुद्धारः जलसंरक्षण-प्लास्टिकन्यूनतायै LiFE-प्रयासश्च।"
+          }
+        }
+      ]
+    }
+  ]
+}

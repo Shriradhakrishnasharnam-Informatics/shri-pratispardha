@@ -96,6 +96,8 @@ window.SRK_APP = (() => {
     window.SRK_FORMSETU.setLanguage(currentLang);
     window.SRK_TOOLS.setLanguage(currentLang);
     if (window.SRK_RESOURCES) window.SRK_RESOURCES.setLanguage(currentLang);
+    if (window.SRK_SETTINGS) window.SRK_SETTINGS.setLanguage(currentLang);
+    if (window.SRK_PIB_HUB) window.SRK_PIB_HUB.setLanguage(currentLang);
     renderHomeHistory();
     refreshMetrics();
   }
@@ -119,6 +121,9 @@ window.SRK_APP = (() => {
       window.SRK_TOOLS.refreshAll();
     } else if (tabName === 'resources' && window.SRK_RESOURCES) {
       window.SRK_RESOURCES.renderAll();
+      if (window.SRK_PIB_HUB) window.SRK_PIB_HUB.renderAll();
+    } else if (tabName === 'settings' && window.SRK_SETTINGS) {
+      window.SRK_SETTINGS.renderAll();
     } else if (tabName === 'home') {
       refreshMetrics();
       renderHomeHistory();
@@ -328,6 +333,12 @@ window.SRK_APP = (() => {
     await window.SRK_TOOLS.refreshAll();
     if (window.SRK_RESOURCES) {
       window.SRK_RESOURCES.init(currentLang);
+    }
+    if (window.SRK_SETTINGS) {
+      window.SRK_SETTINGS.init(currentLang);
+    }
+    if (window.SRK_PIB_HUB) {
+      await window.SRK_PIB_HUB.init(currentLang);
     }
 
     await refreshMetrics();

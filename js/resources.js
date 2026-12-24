@@ -635,7 +635,7 @@ window.SRK_RESOURCES = (() => {
         card.className = `sanskrit-card${isLoaded ? ' is-loaded' : ''}`;
         card.setAttribute('tabindex', '0');
         card.setAttribute('role', 'button');
-        card.setAttribute('aria-label', `${w.title} — ${isLoaded ? t('readOfflineBtn') : t('uploadJsonBtn')}`);
+        card.setAttribute('aria-label', isLoaded ? `${w.title} — ${t('readOfflineBtn')}` : w.title);
 
         card.innerHTML = `
           <div class="sanskrit-card-top">
@@ -647,13 +647,13 @@ window.SRK_RESOURCES = (() => {
           </div>
           <p class="sanskrit-card-desc">${esc(resolve(w.desc))}</p>
           <div class="sanskrit-card-actions">
-            <span class="badge ${isLoaded ? 'badge-ok' : 'badge-warn'}">
-              ${isLoaded ? `✓ ${esc(t('bookLoadedBadge', { count: loadedBook.totalVerses }))}` : `↑ ${esc(t('uploadJsonBadge'))}`}
-            </span>
+            ${isLoaded
+              ? `<span class="badge badge-ok">✓ ${esc(t('bookLoadedBadge', { count: loadedBook.totalVerses }))}</span>`
+              : `<span></span>`}
             <div class="row" style="gap:0.3rem;">
-              <button type="button" class="btn btn-sm ${isLoaded ? 'btn-primary' : ''} sk-open-btn">
-                ${isLoaded ? esc(t('readOfflineBtn')) : esc(t('uploadJsonBtn'))}
-              </button>
+              ${isLoaded
+                ? `<button type="button" class="btn btn-sm btn-primary sk-open-btn">${esc(t('readOfflineBtn'))}</button>`
+                : ''}
               <button type="button" class="btn btn-sm btn-ghost sk-save-btn" aria-label="${esc(t('saveResourceBtn'))}">
                 ${isSaved ? '★' : '☆'}
               </button>
@@ -662,8 +662,16 @@ window.SRK_RESOURCES = (() => {
         `;
 
         const handleOpen = () => {
-          if (isLoaded) openBookReader(w.id);
-          else openBookUploadModal(w);
+          if (isLoaded) {
+            openBookReader(w.id);
+          } else {
+            const msg = lang === 'hi'
+              ? 'इस पुस्तक की सामग्री जोड़ने हेतु सेटिंग्स → पुस्तक JSON प्रबंधक खोलें।'
+              : (lang === 'sa'
+                ? 'अस्य ग्रन्थस्य सामग्रीं योजयितुं विन्यासः → पुस्तक-JSON-प्रबन्धकम् उद्घाटयतु।'
+                : 'Open Settings → Book Content JSON Manager to import content for this book.');
+            window.SRK_APP.toast(msg, 'info');
+          }
         };
 
         card.addEventListener('click', (e) => {
@@ -676,10 +684,13 @@ window.SRK_RESOURCES = (() => {
             handleOpen();
           }
         });
-        card.querySelector('.sk-open-btn').addEventListener('click', (e) => {
-          e.stopPropagation();
-          handleOpen();
-        });
+        const openBtn = card.querySelector('.sk-open-btn');
+        if (openBtn) {
+          openBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleOpen();
+          });
+        }
         card.querySelector('.sk-save-btn').addEventListener('click', (e) => {
           e.stopPropagation();
           toggleSaveResource(w.id, { cat: 'sanskrit' });
@@ -747,8 +758,9 @@ window.SRK_RESOURCES = (() => {
     combined.forEach((item) => {
       const card = document.createElement('article');
       card.className = 'card stack-sm';
+      const isBookLoaded = item.isLocalBook && bookMap.has(item.bookId);
       const actionHtml = item.isLocalBook
-        ? `<button type="button" class="btn btn-sm btn-primary rs-open-local-btn">${bookMap.has(item.bookId) ? esc(t('readOfflineBtn')) : esc(t('uploadJsonBtn'))}</button>`
+        ? (isBookLoaded ? `<button type="button" class="btn btn-sm btn-primary rs-open-local-btn">${esc(t('readOfflineBtn'))}</button>` : '')
         : `<a href="${esc(isSafeUrl(item.url) ? item.url : '#')}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">↗ ${esc(t('openSourceBtn'))}</a>`;
 
       card.innerHTML = `
@@ -756,7 +768,7 @@ window.SRK_RESOURCES = (() => {
           <div class="row">
             <span class="badge badge-info">${esc(catLabel(item.cat))}</span>
             ${item.isCustom ? `<span class="badge badge-accent">${esc(t('customBadge'))}</span>` : ''}
-            ${item.isLocalBook ? `<span class="badge ${bookMap.has(item.bookId) ? 'badge-ok' : 'badge-warn'}">${bookMap.has(item.bookId) ? esc(t('bookLoadedBadge', { count: bookMap.get(item.bookId).totalVerses })) : esc(t('uploadJsonBadge'))}</span>` : ''}
+            ${isBookLoaded ? `<span class="badge badge-ok">${esc(t('bookLoadedBadge', { count: bookMap.get(item.bookId).totalVerses }))}</span>` : ''}
           </div>
           <button type="button" class="btn btn-sm btn-danger rs-del-btn">${esc(t('deleteBtn'))}</button>
         </div>
@@ -862,10 +874,20 @@ window.SRK_RESOURCES = (() => {
       });
     }
 
-    // Bulk Sanskrit Sahitya JSON Importer
+    // Manage Book Content JSON in Settings
+    const openMgrBtn = document.getElementById('sanskritOpenSettingsMgrBtn');
+    if (openMgrBtn) {
+      openMgrBtn.addEventListener('click', () => {
+        window.SRK_APP.switchTab('settings');
+        document.getElementById('cfgBookJsonCard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+
+    // Legacy Bulk Sanskrit Sahitya JSON Importer (kept guarded if present)
     const bulkInput = document.getElementById('sanskritBulkFileInput');
-    document.getElementById('sanskritBulkImportBtn').addEventListener('click', () => bulkInput.click());
-    bulkInput.addEventListener('change', async (e) => {
+    const bulkBtn = document.getElementById('sanskritBulkImportBtn');
+    if (bulkBtn && bulkInput) bulkBtn.addEventListener('click', () => bulkInput.click());
+    if (bulkInput) bulkInput.addEventListener('change', async (e) => {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
       if (files.length === 0) return;
@@ -1081,5 +1103,5 @@ window.SRK_RESOURCES = (() => {
     if (readerBookId) renderReaderContent();
   }
 
-  return { init, setLanguage, renderAll, switchSubTab, stepSubhashitam };
+  return { init, setLanguage, renderAll, switchSubTab, stepSubhashitam, normalizeBookPayload, matchCatalogWork, openBookReader };
 })();
